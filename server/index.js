@@ -133,6 +133,8 @@ app.get('/api/wall', wrap(async (_q, res) => {
   res.json({ store: pool ? 'postgres' : 'file', runes: [...wall.values()].sort((a, b) => (b.listedAt || 0) - (a.listedAt || 0)).slice(0, 200) }); }));
 wallLoad();
 
+app.get('/api/etchy/coin/:mint', wrap(async (req, res) => { const m = req.params.mint; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)) return res.status(400).json({ error: 'Not a mint.' });
+  res.json(await cached('etchy' + m, 20_000, async () => (await get(`https://api.etchy.fun/api/coins/${m}`)).coin || null)); }));
 app.get('/api/health', (_q, res) => res.json({ ok: true }));
 
 app.use(express.static(dist, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('index.html')) res.setHeader('cache-control', 'no-cache'); } }));

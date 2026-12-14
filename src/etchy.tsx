@@ -9,7 +9,10 @@ const get = async (p: string) => { const r = await fetch(E + p, { signal: AbortS
 export const DOE_MINT = '2gMHfetw6MKcZoPuHSwanSD7syQtCdS4oh1NiqucETCH';
 export type EtchyCoin = { mint: string; name: string; ticker: string; imageUrl?: string; runeId?: string | null; runeName?: string | null; status?: string; onBitcoin?: boolean; bridgeEnabled?: boolean; market?: { priceBtc?: number; marketCapUsd?: number | null; marketCapBtc?: number; progressPct?: number; graduated?: boolean; btcUsd?: number } };
 export const etchy = {
-  token: async (mint: string): Promise<EtchyCoin | null> => { try { return (await get(`/api/coins/${mint}`)).coin || null; } catch { return null; } },
+  token: async (mint: string): Promise<EtchyCoin | null> => {
+    try { const r = await fetch(`/api/etchy/coin/${mint}`, { signal: AbortSignal.timeout(9000) }); if (r.ok) { const c = await r.json(); if (c?.mint) return c; } } catch { /* fall back to the open feed */ }
+    try { const j = await get(`/api/v1/runes/${mint}`), r = j.rune || j.runes?.[0] || j; if (!r?.runeId && !r?.ticker) return null;
+      return { mint, name: r.name || 'John Doe', ticker: r.ticker || 'DOE', runeId: r.runeId, market: { priceBtc: r.priceSats != null ? r.priceSats / 1e8 : undefined, marketCapUsd: r.marketCapUsd } }; } catch { return null; } },
   migrate: `${SITE}/migrate`, create: `${SITE}/create`, coin: (mint: string) => `${SITE}/rune/${mint}`,
   activity: async (): Promise<Item[]> => (await get('/api/v1/activity')).items || [],
   stats: () => get('/api/v1/stats'),
