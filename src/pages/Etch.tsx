@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { toast } from '../fx';
 import { useNavigate } from 'react-router-dom';
 import { chain, sats, btc as fmtBtc, type Fees } from '../api';
 import { parseName, minimumAtHeight, minimumLength, type ParsedName } from '../rune/name';
@@ -50,7 +51,7 @@ export default function Etch() {
       const secret = newSecret(), pay = commitPayment(secret, etching.rune, net);
       const p: Plate = { id: crypto.randomUUID(), net, createdAt: Date.now(), secret: hex.encode(secret), name: parsed.ok.display, rune: etching.rune.toString(), spacers: etching.spacers, symbol, divisibility: div,
         premine, mint: open ? { amount, cap: capN!.toString() } : null, turbo: false, destination: dest.trim(), feeRate: useRate!, commitAddress: pay.address, commitSats: cost.sats.toString(), vsize: cost.vsize, status: 'awaiting' };
-      plates.add(p); nav(`/plate/${p.id}`);
+      plates.add(p); toast('Plate made. One-time key created on this device'); nav(`/plate/${p.id}`);
     } catch (e) { setErr((e as Error).message); }
   };
   const note = etching && !supplyWhy ? `${total / 10n ** BigInt(div) > 0n ? (total / 10n ** BigInt(div)).toLocaleString('en-US') : '0'} supply${open ? ` · ${pct}% premine` : ''}` : 'unsigned proof';

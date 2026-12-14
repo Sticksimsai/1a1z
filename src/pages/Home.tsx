@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PlateArt from '../PlateArt';
 import KeyCard from '../KeyCard';
-import { Churn, Reveal, Scramble, Stream, Tilt, useCycle } from '../fx';
+import { Burn, Churn, Embers, Modal, Reveal, Scramble, Stream, Tilt, useCycle } from '../fx';
 import { chain, type RuneRow } from '../api';
 
 const SAMPLES = [['QUIET•COPPER•PLATE', '¤'], ['NOBODY•IN•PARTICULAR', '◊'], ['BLOCK•ZERO•PROOF', '₿'], ['SIGNED•AND•GONE', '✕'], ['FIRST•LINE•CUT', '∴']];
@@ -16,15 +16,15 @@ function Ticker() {
 }
 
 export default function Home() {
-  const [[name, symbol], i] = useCycle(SAMPLES, 6200);
+  const [[name, symbol], i] = useCycle(SAMPLES, 7000), [file, setFile] = useState(false);
   return (
     <>
-      <section className="hero-wrap"><Stream rows={9} />
+      <section className="hero-wrap"><Stream rows={9} /><Embers />
         <div className="hero wrap">
           <div className="hero-l">
             <span className="eyebrow rise" style={{ animationDelay: '.05s' }}>Runes · etched on Bitcoin</span>
-            <h1><span className="rise" style={{ animationDelay: '.15s' }}>Etch a rune.</span><br /><i className="rise" style={{ animationDelay: '.32s' }}>Leave your wallet out of it.</i></h1>
-            <p className="lede rise" style={{ animationDelay: '.5s' }}>1A1z creates real Runes directly on Bitcoin. Each one is signed by a one-time key made in your browser, so the wallet that pays for it is never written on the rune.</p>
+            <h1><Burn text="Etch a rune." delay={150} /><br /><i><Burn text="Signed, John Doe." delay={750} /></i></h1>
+            <p className="lede rise" style={{ animationDelay: '.5s' }}>1A1z creates real Runes directly on Bitcoin. Each one is signed by a John Doe: a one-time key made in your browser. The wallet that pays for it is never written on the rune.</p>
             <div className="acts rise" style={{ animationDelay: '.64s' }}><Link className="btn primary" to="/etch">Etch a rune</Link><a className="btn" href="#how">How it works</a></div>
             <p className="fine rise" style={{ animationDelay: '.76s' }}>No account. No custody. Miner fees only.</p>
           </div>
@@ -34,7 +34,7 @@ export default function Home() {
       </section>
 
       <section className="wrap band" id="how">
-        <Reveal as="header" className="sh"><span className="eyebrow">The process</span><h2>Four steps, about an hour</h2></Reveal>
+        <Reveal as="header" className="sh"><span className="eyebrow">The process</span><h2><Burn text="Four steps, about an hour" /></h2></Reveal>
         <ol className="how">
           {[['i', 'Draw it', 'Pick a name, a supply, and whether anyone else can mint. That is the whole design.'],
             ['ii', 'Lay the ground', 'Your browser makes a one-time key and an address that secretly commits to the name.'],
@@ -46,12 +46,13 @@ export default function Home() {
 
       <section className="wrap band two">
         <Reveal>
-          <header className="sh"><span className="eyebrow">The key that signs</span><h2>A card with <i>nothing on it</i></h2></header>
+          <header className="sh"><span className="eyebrow">The key that signs</span><h2><Burn text="Meet" /> <i><Burn text="John Doe" delay={200} /></i></h2></header>
           <p>Every etching gets its own key. It is made in your browser, it signs one transaction, and it is never used again.</p>
-          <p>It has no name, no balance and no past. That is the only identity that ends up on the rune.</p>
+          <p>We call it a John Doe. It has no name of its own, no balance and no past, and it is the only signer that ends up on the rune.</p>
+          <p><button className="btn" onClick={() => setFile(true)}>Open his file</button></p>
           <p className="aside">The key lives on your device until the etching is done. Our server never sees it.</p>
         </Reveal>
-        <Reveal delay={140} className="kc-wrap"><KeyCard sample no={1} state="unused" /></Reveal>
+        <Reveal delay={140} className="kc-wrap"><button className="kc-btn" onClick={() => setFile(true)} aria-label="Open the John Doe file"><KeyCard no={1} state="unused" /></button></Reveal>
       </section>
 
       <section className="wrap band two flip">
@@ -65,7 +66,7 @@ export default function Home() {
           <div className="lk-row who"><span>Who is behind it</span><b><Churn n={14} /></b></div>
         </Reveal>
         <Reveal>
-          <header className="sh"><span className="eyebrow">Why bother</span><h2>Who etched it?</h2></header>
+          <header className="sh"><span className="eyebrow">Why bother</span><h2><Burn text="Who etched it?" /></h2></header>
           <p>On most launchpads the creator's wallet sits on the token for good, with its whole history one click away.</p>
           <p>Here the etching is signed by a key that has never done anything else. Look the rune up and that is what you find.</p>
           <p>What sits behind that key is up to you. Pay from your own wallet and the payment can be followed back to it. Pay straight from an exchange and the trail on-chain ends at the exchange.</p>
@@ -74,7 +75,7 @@ export default function Home() {
       </section>
 
       <section className="wrap band">
-        <Reveal as="header" className="sh"><span className="eyebrow">On the record</span><h2>What the chain gets to see</h2></Reveal>
+        <Reveal as="header" className="sh"><span className="eyebrow">On the record</span><h2><Burn text="What the chain gets to see" /></h2></Reveal>
         <div className="seen">
           {[['The rune', 'Name, supply, mint terms', true], ['The key that signed it', 'One address, one use', true], ['Where the premine went', 'The address you chose', true],
             ['The wallet that paid', 'Only as a payment to an unnamed address', false], ['The name, before the last step', 'Hidden inside the commit', false], ['Your key', 'Never leaves your browser', false]].map(([t, d, shown], k) => (
@@ -83,7 +84,7 @@ export default function Home() {
       </section>
 
       <section className="wrap band">
-        <Reveal as="header" className="sh"><span className="eyebrow">Plain terms</span><h2>What to know before you pay</h2></Reveal>
+        <Reveal as="header" className="sh"><span className="eyebrow">Plain terms</span><h2><Burn text="What to know before you pay" /></h2></Reveal>
         <div className="cards">
           {[['It costs miner fees', 'One payment covers the transaction that creates the rune, plus 546 sats that stay on your address with it. 1A1z adds nothing on top.'],
             ['It is permanent', "A rune's name, supply and mint terms can never be changed or deleted. Check them twice."],
@@ -96,13 +97,22 @@ export default function Home() {
       </section>
 
       <section className="wrap band name">
-        <Reveal as="header" className="sh"><span className="eyebrow">The name</span><h2>1A1z</h2></Reveal>
+        <Reveal as="header" className="sh"><span className="eyebrow">The name</span><h2><Burn text="1A1z" /></h2></Reveal>
         <Reveal><p className="addr"><b>1A1z</b><Scramble text="P1eP5QGefi2DMPTfTL5SLmv7DivfNa" /></p></Reveal>
         <Reveal delay={100}><p>That is the first Bitcoin address ever used. It received the reward from block zero on 3 January 2009. Nobody knows who holds its key, and it has never spent a coin.</p>
           <p>We borrowed its first four characters because the idea here is the same in miniature: an address appears, makes one thing, and has no history behind it.</p></Reveal>
       </section>
 
-      <section className="close-wrap"><Stream rows={5} /><Reveal className="wrap close"><h2>Draw the first line.</h2><Link className="btn primary" to="/etch">Etch a rune</Link></Reveal></section>
+      <Modal open={file} onClose={() => setFile(false)} label="The John Doe file">
+        <span className="eyebrow">Sample file · what a lookup finds</span><h3>John Doe</h3>
+        <div className="file">{[['Name', 'JOHN DOE'], ['Known wallets', 'none'], ['First seen', 'the hour it etched'], ['Earlier etchings', '0'], ['Earlier payments', '0'], ['Used again', 'never'], ['Key kept by', 'your browser only']].map(([k, v], n) => (
+          <div key={k} style={{ animationDelay: `${0.25 + n * 0.12}s` }}><span>{k}</span><b><Scramble text={v} hold={300 + n * 160} /></b></div>))}
+          <div className="who" style={{ animationDelay: '1.2s' }}><span>Who he is</span><b><Churn n={12} /></b></div></div>
+        <p className="aside">The payment into this key is still public. Pay from your own wallet and it links back to you. Not a mixer.</p>
+        <div className="acts"><Link className="btn primary" to="/etch">Etch as John Doe</Link><button className="btn" onClick={() => setFile(false)}>Close</button></div>
+      </Modal>
+
+      <section className="close-wrap"><Stream rows={5} /><Reveal className="wrap close"><h2><Burn text="Burn it into Bitcoin." /></h2><Link className="btn primary" to="/etch">Etch a rune</Link></Reveal></section>
     </>
   );
 }

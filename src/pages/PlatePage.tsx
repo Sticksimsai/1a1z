@@ -7,6 +7,7 @@ import type { Etching } from '../rune/runestone';
 import { plates, usePlates, download, units, type Plate } from '../store';
 import PlateArt from '../PlateArt';
 import KeyCard from '../KeyCard';
+import { toast } from '../fx';
 
 export const etchingOf = (p: Plate): Etching => ({
   rune: BigInt(p.rune), spacers: p.spacers, symbol: p.symbol || undefined, divisibility: p.divisibility, premine: units(p.premine, p.divisibility), turbo: p.turbo || undefined,
@@ -14,7 +15,7 @@ export const etchingOf = (p: Plate): Etching => ({
 });
 function Copy({ text, label }: { text: string; label?: string }) {
   const [ok, setOk] = useState(false);
-  return <button type="button" className="copy" onClick={() => navigator.clipboard?.writeText(text).then(() => { setOk(true); setTimeout(() => setOk(false), 1400); }).catch(() => {})}>{ok ? 'Copied' : label || 'Copy'}</button>;
+  return <button type="button" className="copy" onClick={() => navigator.clipboard?.writeText(text).then(() => { setOk(true); toast('Copied'); setTimeout(() => setOk(false), 1400); }).catch(() => {})}>{ok ? 'Copied' : label || 'Copy'}</button>;
 }
 const QR = ({ text }: { text: string }) => { const svg = useMemo(() => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }, [text]); return <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />; };
 
@@ -73,7 +74,7 @@ export default function PlatePage() {
         <ol className="steps sheet">
           <Step n={1} title="Save the backup">
             <p>This plate's one-time key lives in this browser only. If the browser data is cleared before the rune is etched, whatever you paid is stuck. The backup file restores it.</p>
-            <div className="acts"><button className="btn" onClick={() => { download(p); setSaved(true); }}>Download backup</button>
+            <div className="acts"><button className="btn" onClick={() => { download(p); setSaved(true); toast('Backup saved to your downloads'); }}>Download backup</button>
               <button className="btn primary" disabled={!saved} onClick={() => plates.patch(p.id, { backedUp: true })}>I saved it</button></div>
           </Step>
           <Step n={2} title="Pay the plate">
@@ -105,7 +106,7 @@ export default function PlatePage() {
             <div className="acts"><a className="btn primary" href={explorer.rune(p.net, p.name.replace(/•/g, ''))} target="_blank" rel="noreferrer">See it on ordinals.com</a>{p.revealTxid && <a className="btn" href={explorer.tx(p.net, p.revealTxid)} target="_blank" rel="noreferrer">The transaction</a>}</div>
           </Step>
           {note && !p.error && <p className="msg bad">{note}</p>}
-          <div className="foot"><button className="link" onClick={() => download(p)}>Download backup</button>
+          <div className="foot"><button className="link" onClick={() => { download(p); toast('Backup saved to your downloads'); }}>Download backup</button>
             {p.status === 'awaiting' && <button className="link danger" onClick={() => { if (confirm('Discard this plate? Only do this if you have not paid it.')) { plates.remove(p.id); nav('/plates'); } }}>Discard</button>}</div>
         </ol>
         <aside className="proof"><PlateArt name={p.name} symbol={p.symbol} state={state} note={`${p.premine || '0'} premine${p.mint ? ` · ${p.mint.cap} mints of ${p.mint.amount}` : ''}`} animate={p.status !== 'awaiting'} />
