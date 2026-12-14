@@ -1,4 +1,6 @@
-# Bitumen
+# 1A1z
+
+Named after the first four characters of Bitcoin's genesis address, `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`.
 
 Etch real Runes on Bitcoin. The etching is signed by a one-time key made in the browser, so the wallet that pays for it is never written on the rune.
 

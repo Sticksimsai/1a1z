@@ -26,7 +26,7 @@ export default function PlateArt({ name, symbol, note, state = 'draft', animate 
         ))}
       </g>
       <line className="plate-burin" x1="0" y1="26" x2="0" y2={h - 26} stroke="#f3c7a3" strokeWidth="1" />
-      <text x="40" y={h - 44} className="plate-note" fill="#8b6a52">{note || 'Bitumen · unsigned proof'}</text>
+      <text x="40" y={h - 44} className="plate-note" fill="#8b6a52">{note || '1A1z · unsigned proof'}</text>
       <text x="680" y={h - 44} textAnchor="end" className="plate-note" fill="#8b6a52">{symbol ? `${symbol}  ·  ` : ''}{state}</text>
     </svg>
   );

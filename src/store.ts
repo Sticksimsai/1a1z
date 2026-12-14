@@ -14,7 +14,7 @@ export type Plate = {
   commit?: { txid: string; vout: number; value: number; height: number | null };
   revealTxid?: string; revealHex?: string; error?: string; backedUp?: boolean;
 };
-const KEY = 'bitumen.plates.v1';
+const KEY = '1a1z.plates.v1';
 let cache: Plate[] | null = null; const subs = new Set<() => void>();
 const read = (): Plate[] => { if (cache) return cache; try { cache = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { cache = []; } return cache!; };
 const write = (list: Plate[]) => { cache = list; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* storage full or blocked */ } subs.forEach((f) => f()); };
@@ -24,13 +24,13 @@ export const plates = {
   add: (p: Plate) => write([p, ...read()]),
   patch: (id: string, d: Partial<Plate>) => write(read().map((p) => (p.id === id ? { ...p, ...d } : p))),
   remove: (id: string) => write(read().filter((p) => p.id !== id)),
-  import: (p: Plate) => { if (!p?.id || !p.secret || !p.commitAddress) throw new Error('That is not a Bitumen backup.'); write([p, ...read().filter((x) => x.id !== p.id)]); },
+  import: (p: Plate) => { if (!p?.id || !p.secret || !p.commitAddress) throw new Error('That is not a 1A1z backup.'); write([p, ...read().filter((x) => x.id !== p.id)]); },
 };
 export const usePlates = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, read, read);
 export function download(p: Plate) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'bitumen', warning: 'Whoever holds this file can sign this etching. Keep it private.', plate: p }, null, 2)], { type: 'application/json' }));
-  a.download = `bitumen-${p.name.replace(/[^A-Z]/g, '-').toLowerCase()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: '1a1z', warning: 'Whoever holds this file can sign this etching. Keep it private.', plate: p }, null, 2)], { type: 'application/json' }));
+  a.download = `1a1z-${p.name.replace(/[^A-Z]/g, '-').toLowerCase()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 /** Whole units as typed ("1000000", "0.5") into the protocol's smallest units. */
 export function units(text: string, divisibility: number): bigint {

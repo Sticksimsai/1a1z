@@ -1,4 +1,4 @@
-// Bitumen's server. It holds no keys and builds no transactions: etchings are made and signed in the browser.
+// 1A1z's server. It holds no keys and builds no transactions: etchings are made and signed in the browser.
 // It serves the site and passes public chain data through (block height, fees, an address's coins, broadcast).
 import express from 'express';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const ORD = { mainnet: 'https://ordinals.com', signet: 'https://signet.ordinals.
 const net = (req) => { const n = req.params.net; if (!MEMPOOL[n]) { const e = new Error('Unknown network'); e.status = 400; throw e; } return n; };
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) => res.status(e.status || 502).json({ error: String(e.message || e).slice(0, 300) }));
 async function get(url, { text = false, ms = 12_000, headers } = {}) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'user-agent': 'bitumen/0.1', ...headers } });
+  const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'user-agent': '1a1z/0.1', ...headers } });
   if (!r.ok) { const e = new Error(`${r.status} from ${new URL(url).host}`); e.status = r.status === 404 ? 404 : 502; e.body = await r.text().catch(() => ''); throw e; }
   return text ? r.text() : r.json();
 }
@@ -67,4 +67,4 @@ app.get('/api/health', (_q, res) => res.json({ ok: true }));
 app.use(express.static(dist, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('index.html')) res.setHeader('cache-control', 'no-cache'); } }));
 app.get(/^(?!\/api\/).*/, (_q, res) => res.sendFile(path.join(dist, 'index.html')));
 const port = Number(process.env.PORT) || 10900;
-app.listen(port, () => console.log(`bitumen on :${port}`));
+app.listen(port, () => console.log(`1a1z on :${port}`));

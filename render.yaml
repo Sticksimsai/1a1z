@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: bitumen
+    name: 1a1z
     runtime: node
     plan: starter
     buildCommand: npm ci && npm run build

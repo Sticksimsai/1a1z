@@ -11,7 +11,7 @@ const U = (t: string, d: number) => { try { return units(t, d); } catch { return
 
 export default function Etch() {
   const nav = useNavigate();
-  const [net, setNet] = useState<Net>(() => (localStorage.getItem('bitumen.net') as Net) || 'mainnet');
+  const [net, setNet] = useState<Net>(() => (localStorage.getItem('1a1z.net') as Net) || 'mainnet');
   const [name, setName] = useState(''), [symbol, setSymbol] = useState(''), [div, setDiv] = useState(0);
   const [premine, setPremine] = useState('1000000000'), [open, setOpen] = useState(false);
   const [amount, setAmount] = useState('1000'), [cap, setCap] = useState('21000');
@@ -19,7 +19,7 @@ export default function Etch() {
   const [tip, setTip] = useState<number | null>(null), [fees, setFees] = useState<Fees | null>(null);
   const [taken, setTaken] = useState<'checking' | 'free' | 'taken' | 'unknown' | null>(null), [err, setErr] = useState('');
 
-  useEffect(() => { localStorage.setItem('bitumen.net', net); setTip(null); setFees(null); setRate(null);
+  useEffect(() => { localStorage.setItem('1a1z.net', net); setTip(null); setFees(null); setRate(null);
     chain.tip(net).then(setTip).catch(() => {}); chain.fees(net).then((f) => { setFees(f); setRate(f.halfHourFee); }).catch(() => setRate(2)); }, [net]);
 
   const parsed = useMemo<{ ok: ParsedName | null; why: string }>(() => { if (!name.trim()) return { ok: null, why: '' }; try { return { ok: parseName(name), why: '' }; } catch (e) { return { ok: null, why: (e as Error).message }; } }, [name]);
@@ -88,7 +88,7 @@ export default function Etch() {
             <div className="chips">
               {fees && ([['Slow', fees.hourFee], ['Normal', fees.halfHourFee], ['Fast', fees.fastestFee]] as const).map(([l, v]) => <button type="button" key={l} className={!custom && rate === v ? 'on' : ''} onClick={() => { setRate(v); setCustom(''); }}>{l}<i>{v} sat/vB</i></button>)}
               <input value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ''))} placeholder="Custom" inputMode="decimal" aria-label="Custom fee rate" />
-            </div><small>Paid to Bitcoin miners for the transaction that creates the rune. Bitumen takes nothing.</small></div>
+            </div><small>Paid to Bitcoin miners for the transaction that creates the rune. 1A1z takes nothing.</small></div>
 
           <div className="bill">
             <div><span>Creating transaction</span><b>{cost ? `${cost.vsize} vB × ${useRate} = ${sats(cost.fee)} sats` : '—'}</b></div>

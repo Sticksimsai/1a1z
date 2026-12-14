@@ -13,7 +13,7 @@ h1 i, h2 i { font-style: italic; color: var(--bright); font-weight: 400; }
 
 .top { position: sticky; top: 0; z-index: 20; background: rgba(11,10,9,.86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--edge2); }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 62px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--paper); font: 500 24px var(--display); letter-spacing: .01em; }
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--paper); font: 600 20px var(--mono); letter-spacing: .04em; }
 nav { display: flex; gap: 26px; } nav a { font: 500 12px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding: 6px 0; border-bottom: 1px solid transparent; }
 nav a:hover, nav a.active { color: var(--paper); border-color: var(--copper); } nav a i { font-style: normal; margin-left: 6px; color: var(--ground); background: var(--bright); padding: 1px 6px; font-size: 10.5px; }
 
@@ -80,3 +80,6 @@ input:focus { border-color: var(--copper); } input::placeholder { color: var(--f
 @media (max-width: 600px) { html { font-size: 17px; } nav { gap: 16px; } .brand span { display: none; } .how, .cards, .row2 { grid-template-columns: 1fr; } .how li { border-right: 0; border-bottom: 1px solid var(--edge); } .pay { grid-template-columns: 1fr; } .qr { max-width: 190px; } .sheet { padding: 20px; }
   .prow { grid-template-columns: 1fr auto; } .prow span { display: none; } .rhead span:nth-child(n+3), .rrow span:nth-child(n+3) { display: none; } .rhead, .rrow { grid-template-columns: 1fr 70px; } }
 @media (prefers-reduced-motion: reduce) { .plate.cut .plate-wipe, .plate.cut .plate-burin { animation: none; } }
+
+.name p { max-width: 36em; margin-bottom: 14px; color: var(--ink); } .name .sh h2 { font-family: var(--mono); font-weight: 600; letter-spacing: .04em; font-size: clamp(40px, 5vw, 66px); color: var(--bright); }
+.name .addr { font: 500 clamp(13px, 1.9vw, 21px) var(--mono); color: var(--faint); letter-spacing: .06em; overflow-wrap: anywhere; border: 1px solid var(--edge); background: var(--plate); padding: 18px 22px; max-width: none; margin-bottom: 22px; } .name .addr b { color: var(--bright); font-weight: 600; }

@@ -27,7 +27,7 @@ assert.ok(isAddress(DEST, 'mainnet')); assert.ok(!isAddress('bc1pnope', 'mainnet
 
 const cases: [string, Etching][] = [
   ['premine only', { rune: g.value, spacers: g.spacers, symbol: '¤', divisibility: 2, premine: 1_000_000_000n * 100n }],
-  ['open mint with terms', { rune: parseName('BITUMEN•FIRST•PLATE').value, spacers: parseName('BITUMEN•FIRST•PLATE').spacers, symbol: 'B', divisibility: 0, premine: 0n, terms: { amount: 1000n, cap: 21_000n }, turbo: true }],
+  ['open mint with terms', { rune: parseName('GENESIS•FIRST•PLATE').value, spacers: parseName('GENESIS•FIRST•PLATE').spacers, symbol: 'B', divisibility: 0, premine: 0n, terms: { amount: 1000n, cap: 21_000n }, turbo: true }],
   ['premine plus mint window', { rune: parseName('ZZZZZZZZZZZZZZZZZZZZZ').value, spacers: 0, divisibility: 8, premine: 5n, terms: { amount: 7n, cap: 9n, heightStart: 980_000, heightEnd: 990_000, offsetEnd: 500 } }],
   ['emoji symbol', { rune: parseName('COPPER•AND•ACID').value, spacers: parseName('COPPER•AND•ACID').spacers, symbol: '🜂', divisibility: 18, premine: (1n << 100n) }],
 ];
