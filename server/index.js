@@ -51,6 +51,7 @@ const uniFind = async (name) => (await uni(`/info-list?rune=${encodeURIComponent
 // A "not found" is only trusted if the same kind of search can find a rune that is known to exist.
 const uniSearchWorks = () => cached('uniSelf', 6 * 3600_000, async () => (await uniFind('UNCOMMONGOODS')).some((r) => r.rune === 'UNCOMMONGOODS'));
 async function uniExists(name) {
+  try { const d = await uni(`/${encodeURIComponent(name)}/info`); if (d?.rune === name) return { exists: true, id: d.runeid || null, name: d.spacedRune || name, block: d.height ?? null }; } catch { /* fall back to the search */ }
   const hit = (await uniFind(name)).find((r) => r.rune === name);
   if (hit) return { exists: true, id: hit.runeid || null, name: hit.spacedRune || name, block: hit.height ?? null };
   return (await uniSearchWorks()) ? { exists: false } : { exists: null };
