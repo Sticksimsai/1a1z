@@ -62,7 +62,7 @@ app.get('/api/:net/runes', wrap(async (req, res) => {
     catch { return { source: null, runes: [] }; }
   }));
 }));
-app.get('/api/diag/runes', wrap(async (_q, res) => {
+app.get('/api/indexers', wrap(async (_q, res) => {
   const list = [['hiroList', 'https://api.hiro.so/runes/v1/etchings?limit=2'], ['hiroName', 'https://api.hiro.so/runes/v1/etchings/UNCOMMONGOODS'], ['ordList', 'https://ordinals.com/runes', { accept: 'application/json' }], ['ordName', 'https://ordinals.com/rune/UNCOMMONGOODS', { accept: 'application/json' }],
     ['meName', 'https://api-mainnet.magiceden.dev/v2/ord/btc/runes/market/UNCOMMONGOODS/info'], ['meMissing', 'https://api-mainnet.magiceden.dev/v2/ord/btc/runes/market/ZZQXJKWVPLMNOPQRS/info'], ['unisat', 'https://open-api.unisat.io/v1/indexer/runes/UNCOMMONGOODS/info'], ['ordSignet', 'https://signet.ordinals.com/runes', { accept: 'application/json' }]];
   const out = Object.fromEntries(await Promise.all(list.map(async ([k, u, h]) => { try { const r = await fetch(u, { signal: AbortSignal.timeout(7000), headers: { 'user-agent': 'Mozilla/5.0 johndoe/0.1', ...h } }); return [k, { status: r.status, body: (await r.text()).slice(0, 140) }]; } catch (e) { return [k, { error: String(e.message) }]; } })));
