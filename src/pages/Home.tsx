@@ -4,7 +4,7 @@ import KeyCard from '../KeyCard';
 import Aurora from '../Aurora';
 import Doe from '../Doe';
 import Coins from '../Coins';
-import { EtchyFeed, etchy } from '../etchy';
+import { EtchyFeed, TokenCard, etchy } from '../etchy';
 import { ArtBlocks, ArtKey, ArtReveal, ArtSeal } from './How';
 import { Burn, Churn, Count, Modal, Reveal, Scramble } from '../fx';
 import { chain, wallApi, type RuneRow, type WallRune } from '../api';
@@ -83,6 +83,7 @@ export default function Home() {
         </div>
       </section>
       <Stats rows={rows} total={total} />
+      <section className="wrap tok-band" id="doe"><Reveal><TokenCard /></Reveal></section>
 
       <section className="wrap band" id="how">
         <Reveal as="header" className="sh mid"><span className="eyebrow">Watch one get etched</span><h2><Burn text="An hour of Bitcoin," /> <i><Burn text="in fifteen seconds" delay={500} /></i></h2></Reveal>

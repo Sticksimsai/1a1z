@@ -6,7 +6,10 @@ type Coin = { mint: string; ticker: string; name: string; imageUrl?: string };
 export type Item = { kind: 'TRADE' | 'LAUNCH' | 'BTC_PAID' | 'TO_SOLANA' | 'TO_BITCOIN' | string; at: string; coin?: Coin; side?: 'BUY' | 'SELL'; sats?: string; usd?: number; addresses?: number; runeId?: string | null; solanaSignature?: string; btcTxid?: string };
 export type EtchyRune = { runeId: string; spacedRuneName?: string; ticker?: string; priceSats?: number; priceUsd?: number; marketCapUsd?: number | null; change24hPct?: number; url?: string };
 const get = async (p: string) => { const r = await fetch(E + p, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw Object.assign(new Error(String(r.status)), { status: r.status }); return r.json(); };
+export const DOE_MINT = '2gMHfetw6MKcZoPuHSwanSD7syQtCdS4oh1NiqucETCH';
+export type EtchyCoin = { mint: string; name: string; ticker: string; imageUrl?: string; runeId?: string | null; runeName?: string | null; status?: string; onBitcoin?: boolean; bridgeEnabled?: boolean; market?: { priceBtc?: number; marketCapUsd?: number | null; marketCapBtc?: number; progressPct?: number; graduated?: boolean; btcUsd?: number } };
 export const etchy = {
+  token: async (mint: string): Promise<EtchyCoin | null> => { try { return (await get(`/api/coins/${mint}`)).coin || null; } catch { return null; } },
   migrate: `${SITE}/migrate`, create: `${SITE}/create`, coin: (mint: string) => `${SITE}/rune/${mint}`,
   activity: async (): Promise<Item[]> => (await get('/api/v1/activity')).items || [],
   stats: () => get('/api/v1/stats'),
@@ -38,6 +41,31 @@ export function EtchyFeed({ max = 9 }: { max?: number }) {
     <div className="ef"><div className="ef-top"><u className="live" /><span>Live on Etchy</span><a href={SITE} target="_blank" rel="noreferrer">etchy.fun ↗</a></div>
       {!items && !down && <p className="ef-wait">Reading Etchy…</p>}{down && !items && <p className="ef-wait">Etchy's feed did not answer just now.</p>}
       {items?.map((it) => <div key={key(it)} className={seen.current.has(key(it)) ? '' : 'fresh'}><Row it={it} /></div>)}
+    </div>
+  );
+}
+
+const money = (n?: number | null) => (n == null ? '—' : n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}K` : `$${Math.round(n)}`);
+export function copyCa(text = DOE_MINT) { return navigator.clipboard?.writeText(text); }
+
+/** The project's own token, read live from Etchy. */
+export function TokenCard() {
+  const [c, setC] = useState<EtchyCoin | null>(null), [ok, setOk] = useState(false);
+  useEffect(() => { let live = true; const load = () => etchy.token(DOE_MINT).then((x) => live && x && setC(x)); load(); const t = setInterval(() => { if (!document.hidden) load(); }, 30000); return () => { live = false; clearInterval(t); }; }, []);
+  const m = c?.market, pct = Math.max(0, Math.min(100, m?.progressPct ?? 0)), sats = m?.priceBtc != null ? m.priceBtc * 1e8 : null;
+  const copy = () => copyCa()?.then(() => { setOk(true); setTimeout(() => setOk(false), 1600); });
+  return (
+    <div className="tokc">
+      <div className="tokc-id">{c?.imageUrl ? <img src={E + c.imageUrl} alt="" width="76" height="76" /> : <img src="/mark.svg" alt="" width="76" height="76" />}
+        <div><em><u className="live" />The John Doe token · on Etchy</em><b>$DOE</b><span>{c?.name || 'John Doe'}</span></div></div>
+      <div className="tokc-nums">
+        <div><em>Market cap</em><b>{money(m?.marketCapUsd)}</b></div>
+        <div><em>Price</em><b>{sats == null ? '—' : `${sats < 1 ? sats.toFixed(4) : sats.toFixed(2)} sats`}</b></div>
+        <div><em>Rune on Bitcoin</em><b>{c?.runeId || 'etching'}</b></div>
+        <div className="tokc-bar"><em>{m?.graduated ? 'Graduated' : `Bonding curve · ${pct.toFixed(1)}%`}</em><i><u style={{ width: `${m?.graduated ? 100 : pct}%` }} /></i></div>
+      </div>
+      <div className="tokc-ca"><em>Contract address</em><button onClick={copy} title="Copy the contract address"><code>{DOE_MINT}</code><span>{ok ? 'Copied' : 'Copy'}</span></button>
+        <div className="acts"><a className="btn primary" href={etchy.coin(DOE_MINT)} target="_blank" rel="noreferrer">Open on Etchy ↗</a><a className="btn" href={`https://solscan.io/token/${DOE_MINT}`} target="_blank" rel="noreferrer">Solscan ↗</a></div></div>
     </div>
   );
 }
