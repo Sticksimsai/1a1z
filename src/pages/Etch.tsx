@@ -8,6 +8,7 @@ import { commitAmount, commitPayment, isAddress, newSecret, hex, type Net } from
 import { plates, units, type Plate } from '../store';
 import PlateArt from '../PlateArt';
 
+const SYMBOLS = ['¤', '₿', 'Ð', 'J', 'D', '◊', '✕', '∴', '◉', '▲', '✦', '♦', '⚡', '🔥', '👤', '🕵', '🎩', '🗝', '🪙', '💀', '👻', '🌑', 'ᚱ', 'ᛃ', 'ᛞ'];
 const U = (t: string, d: number) => { try { return units(t, d); } catch { return null; } };
 
 export default function Etch() {
@@ -75,7 +76,9 @@ export default function Etch() {
                 : taken === 'checking' ? 'Checking if it is taken…' : taken === 'taken' ? `${parsed.ok.display} already exists. Names are first come, first served.` : taken === 'free' ? `${parsed.ok.display} is free.` : taken === 'unknown' ? 'Could not check if it is taken. Look it up before you pay.' : parsed.ok.display)}
             </small></label>
           <div className="row2">
-            <label className="f"><span>Symbol <i>optional</i></span><input value={symbol} onChange={(e) => setSymbol([...e.target.value].slice(-1).join(''))} placeholder="¤" /><small>One character, shown next to amounts.</small></label>
+            <div className="f" style={{ gridColumn: "1 / -1" }}><span>Symbol <i>optional</i></span><input value={symbol} onChange={(e) => setSymbol([...e.target.value].slice(-1).join(''))} placeholder="¤" aria-label="Symbol" />
+              <div className="syms" role="group" aria-label="Pick a symbol">{SYMBOLS.map((c) => <button type="button" key={c} className={symbol === c ? 'on' : ''} onClick={() => setSymbol(symbol === c ? '' : c)} aria-pressed={symbol === c}>{c}</button>)}</div>
+              <small>One character, shown next to amounts. Pick one, type your own, or leave it empty for ¤.</small></div>
             <label className="f"><span>Decimals</span><input type="number" min={0} max={38} value={div} onChange={(e) => setDiv(Math.max(0, Math.min(38, Math.floor(Number(e.target.value) || 0))))} /><small>0 means whole units only.</small></label>
           </div>
           <label className="f"><span>Premine</span><input value={premine} onChange={(e) => setPremine(e.target.value)} inputMode="decimal" /><small>Created with the rune and sent to your address below. Use 0 for none.</small></label>
