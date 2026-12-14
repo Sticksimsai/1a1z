@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { plates, usePlates, type Plate } from '../store';
+import PlateArt from '../PlateArt';
+import { Reveal, Tilt } from '../fx';
 
 const LABEL: Record<Plate['status'], string> = { awaiting: 'Waiting for payment', committed: 'Waiting six blocks', revealed: 'Etching sent', etched: 'Etched', failed: 'Stopped' };
 export default function Plates() {
@@ -14,10 +16,11 @@ export default function Plates() {
         <input ref={file} type="file" accept="application/json" hidden onChange={(e) => restore(e.target.files?.[0])} /></div>
       {err && <p className="msg bad">{err}</p>}
       {!all.length && <div className="sheet empty"><p>Nothing here yet.</p></div>}
-      <div className="plist">{all.map((p) => (
-        <Link key={p.id} to={`/plate/${p.id}`} className={`prow ${p.status}`}>
-          <b>{p.name}</b><span>{p.net === 'mainnet' ? 'Bitcoin' : 'Signet'}</span><span>{new Date(p.createdAt).toLocaleDateString()}</span><em>{p.error ? 'Needs attention' : LABEL[p.status]}</em>
-        </Link>))}</div>
+      <div className="gallery">{all.map((p, i) => (
+        <Reveal key={p.id} delay={(i % 3) * 80}><Tilt max={4}><Link to={`/plate/${p.id}`} className={`gcard ${p.status}`}>
+          <PlateArt name={p.name} symbol={p.symbol} animate={false} state={p.net === 'mainnet' ? 'Bitcoin' : 'Signet'} note={new Date(p.createdAt).toLocaleDateString()} />
+          <div className="gmeta"><b>{p.name}</b><em>{p.error ? 'Needs attention' : LABEL[p.status]}</em></div>
+        </Link></Tilt></Reveal>))}</div>
     </div>
   );
 }

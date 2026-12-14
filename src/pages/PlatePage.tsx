@@ -6,6 +6,7 @@ import { buildReveal, COMMIT_CONFIRMATIONS, DUST, hex } from '../rune/etch';
 import type { Etching } from '../rune/runestone';
 import { plates, usePlates, download, units, type Plate } from '../store';
 import PlateArt from '../PlateArt';
+import KeyCard from '../KeyCard';
 
 export const etchingOf = (p: Plate): Etching => ({
   rune: BigInt(p.rune), spacers: p.spacers, symbol: p.symbol || undefined, divisibility: p.divisibility, premine: units(p.premine, p.divisibility), turbo: p.turbo || undefined,
@@ -89,7 +90,7 @@ export default function PlatePage() {
             <p className="hint">Waiting for the payment to show up. This page checks every 20 seconds.</p>
           </Step>
           <Step n={3} title="Wait six blocks">
-            <div className="blocks">{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < conf ? 'on' : ''} />)}<span>{Math.min(conf, 6)} of 6</span></div>
+            <div className="blocks">{Array.from({ length: 6 }, (_, i) => <i key={i} className={i < conf ? 'on' : i === conf ? 'next' : ''} />)}<span>{Math.min(conf, 6)} of 6</span></div>
             <p>The payment is in. The protocol makes every etching wait six blocks, about an hour, so nobody can jump the queue on a name. You can close this page and come back.</p>
             {p.commit && <p className="hint">Payment: <a href={explorer.tx(p.net, p.commit.txid)} target="_blank" rel="noreferrer">{short(p.commit.txid, 8)}</a> · {sats(p.commit.value)} sats</p>}
             {p.error && <><p className="msg bad">{p.error}</p><div className="acts"><button className="btn" disabled={busy || conf < COMMIT_CONFIRMATIONS - 1} onClick={() => { plates.patch(p.id, { error: undefined }); reveal({ ...p, error: undefined }); }}>Try the reveal again</button></div></>}
@@ -108,6 +109,7 @@ export default function PlatePage() {
             {p.status === 'awaiting' && <button className="link danger" onClick={() => { if (confirm('Discard this plate? Only do this if you have not paid it.')) { plates.remove(p.id); nav('/plates'); } }}>Discard</button>}</div>
         </ol>
         <aside className="proof"><PlateArt name={p.name} symbol={p.symbol} state={state} note={`${p.premine || '0'} premine${p.mint ? ` · ${p.mint.cap} mints of ${p.mint.amount}` : ''}`} animate={p.status !== 'awaiting'} />
+          <KeyCard address={p.commitAddress} no={Math.max(1, plates.all().length - plates.all().findIndex((x) => x.id === p.id))} state={p.status === 'etched' ? 'retired' : p.status === 'revealed' ? 'signed' : p.status === 'committed' ? 'funded' : 'unused'} signs={p.name} />
           <dl className="spec">
             <dt>Decimals</dt><dd>{p.divisibility}</dd><dt>Premine to</dt><dd>{short(p.destination, 8)}</dd><dt>Fee rate</dt><dd>{p.feeRate} sat/vB</dd><dt>Made</dt><dd>{new Date(p.createdAt).toLocaleString()}</dd>
           </dl></aside>

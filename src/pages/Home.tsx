@@ -1,67 +1,108 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PlateArt from '../PlateArt';
+import KeyCard from '../KeyCard';
+import { Churn, Reveal, Scramble, Stream, Tilt, useCycle } from '../fx';
+import { chain, type RuneRow } from '../api';
+
+const SAMPLES = [['QUIET•COPPER•PLATE', '¤'], ['NOBODY•IN•PARTICULAR', '◊'], ['BLOCK•ZERO•PROOF', '₿'], ['SIGNED•AND•GONE', '✕'], ['FIRST•LINE•CUT', '∴']];
+
+function Ticker() {
+  const [rows, setRows] = useState<RuneRow[]>([]);
+  useEffect(() => { chain.runes('mainnet').then((r) => setRows(r.runes.slice(0, 18))).catch(() => {}); }, []);
+  if (!rows.length) return null;
+  const line = rows.map((r) => <span key={r.id}><i>{r.symbol || '¤'}</i>{r.name}<em>block {r.block ?? '—'}</em></span>);
+  return <div className="ticker" aria-label="Latest runes etched on Bitcoin"><b>Fresh off the press</b><div><p>{line}{line}</p></div></div>;
+}
 
 export default function Home() {
+  const [[name, symbol], i] = useCycle(SAMPLES, 6200);
   return (
     <>
-      <section className="hero wrap">
-        <div className="hero-l">
-          <span className="eyebrow">Runes · etched on Bitcoin</span>
-          <h1>Etch a rune.<br /><i>Leave your wallet out of it.</i></h1>
-          <p className="lede">1A1z creates real Runes directly on Bitcoin. Each one is signed by a one-time key made in your browser, so the wallet that pays for it is never written on the rune.</p>
-          <div className="acts"><Link className="btn primary" to="/etch">Etch a rune</Link><a className="btn" href="#how">How it works</a></div>
-          <p className="fine">No account. No custody. Miner fees only.</p>
+      <section className="hero-wrap"><Stream rows={9} />
+        <div className="hero wrap">
+          <div className="hero-l">
+            <span className="eyebrow rise" style={{ animationDelay: '.05s' }}>Runes · etched on Bitcoin</span>
+            <h1><span className="rise" style={{ animationDelay: '.15s' }}>Etch a rune.</span><br /><i className="rise" style={{ animationDelay: '.32s' }}>Leave your wallet out of it.</i></h1>
+            <p className="lede rise" style={{ animationDelay: '.5s' }}>1A1z creates real Runes directly on Bitcoin. Each one is signed by a one-time key made in your browser, so the wallet that pays for it is never written on the rune.</p>
+            <div className="acts rise" style={{ animationDelay: '.64s' }}><Link className="btn primary" to="/etch">Etch a rune</Link><a className="btn" href="#how">How it works</a></div>
+            <p className="fine rise" style={{ animationDelay: '.76s' }}>No account. No custody. Miner fees only.</p>
+          </div>
+          <Tilt className="hero-r" max={5}><PlateArt name={name} symbol={symbol} note="1A1z · artist's proof" state={`${i + 1} / ${SAMPLES.length}`} cycle={i} /></Tilt>
         </div>
-        <div className="hero-r"><PlateArt name="QUIET•COPPER•PLATE" symbol="¤" note="1A1z · artist's proof" state="1 / 1" /></div>
+        <Ticker />
       </section>
 
       <section className="wrap band" id="how">
-        <header className="sh"><span className="eyebrow">The process</span><h2>Four steps, about an hour</h2></header>
+        <Reveal as="header" className="sh"><span className="eyebrow">The process</span><h2>Four steps, about an hour</h2></Reveal>
         <ol className="how">
-          <li><em>i</em><b>Draw it</b><p>Pick a name, a supply, and whether anyone else can mint. That is the whole design.</p></li>
-          <li><em>ii</em><b>Lay the ground</b><p>Your browser makes a one-time key and an address that secretly commits to the name.</p></li>
-          <li><em>iii</em><b>Let it bite</b><p>Pay that address once, from any wallet or exchange. Then Bitcoin makes everyone wait six blocks.</p></li>
-          <li><em>iv</em><b>Pull the print</b><p>The one-time key signs the etching and the rune exists. The premine goes to the address you chose.</p></li>
+          {[['i', 'Draw it', 'Pick a name, a supply, and whether anyone else can mint. That is the whole design.'],
+            ['ii', 'Lay the ground', 'Your browser makes a one-time key and an address that secretly commits to the name.'],
+            ['iii', 'Let it bite', 'Pay that address once, from any wallet or exchange. Then Bitcoin makes everyone wait six blocks.'],
+            ['iv', 'Pull the print', 'The one-time key signs the etching and the rune exists. The premine goes to the address you chose.']].map(([n, t, d], k) => (
+            <Reveal as="li" key={n} delay={k * 110}><em>{n}</em><b>{t}</b><p>{d}</p><u /></Reveal>))}
         </ol>
       </section>
 
       <section className="wrap band two">
-        <div>
+        <Reveal>
+          <header className="sh"><span className="eyebrow">The key that signs</span><h2>A card with <i>nothing on it</i></h2></header>
+          <p>Every etching gets its own key. It is made in your browser, it signs one transaction, and it is never used again.</p>
+          <p>It has no name, no balance and no past. That is the only identity that ends up on the rune.</p>
+          <p className="aside">The key lives on your device until the etching is done. Our server never sees it.</p>
+        </Reveal>
+        <Reveal delay={140} className="kc-wrap"><KeyCard sample no={1} state="unused" /></Reveal>
+      </section>
+
+      <section className="wrap band two flip">
+        <Reveal delay={120} className="lookup">
+          <div className="lk-top"><i /><i /><i /><span>lookup · who etched this rune?</span></div>
+          <div className="lk-row"><span>Etched by</span><b><Scramble text="bc1p9x4…k7w2e" /></b></div>
+          <div className="lk-row"><span>Address age</span><b><Scramble text="about an hour" hold={300} /></b></div>
+          <div className="lk-row"><span>Other etchings</span><b><Scramble text="0" hold={600} /></b></div>
+          <div className="lk-row"><span>Other payments</span><b><Scramble text="0" hold={800} /></b></div>
+          <div className="lk-row"><span>Funded by</span><b><Scramble text="exchange withdrawal" hold={1000} /></b></div>
+          <div className="lk-row who"><span>Who is behind it</span><b><Churn n={14} /></b></div>
+        </Reveal>
+        <Reveal>
           <header className="sh"><span className="eyebrow">Why bother</span><h2>Who etched it?</h2></header>
           <p>On most launchpads the creator's wallet sits on the token for good, with its whole history one click away.</p>
           <p>Here the etching is signed by a key that has never done anything else. Look the rune up and that is what you find.</p>
           <p>What sits behind that key is up to you. Pay from your own wallet and the payment can be followed back to it. Pay straight from an exchange and the trail on-chain ends at the exchange.</p>
           <p className="aside">This is not a mixer and it does not make you anonymous. It keeps your wallet off the rune. Nothing more is claimed.</p>
-        </div>
-        <div className="ledger">
-          <div><span>Etching signed by</span><b>one-time key</b></div>
-          <div><span>Its history</span><b>none</b></div>
-          <div><span>Your wallet on the rune</span><b>no</b></div>
-          <div><span>Your keys held by us</span><b>never</b></div>
-          <div><span>Name visible before the last step</span><b>no</b></div>
+        </Reveal>
+      </section>
+
+      <section className="wrap band">
+        <Reveal as="header" className="sh"><span className="eyebrow">On the record</span><h2>What the chain gets to see</h2></Reveal>
+        <div className="seen">
+          {[['The rune', 'Name, supply, mint terms', true], ['The key that signed it', 'One address, one use', true], ['Where the premine went', 'The address you chose', true],
+            ['The wallet that paid', 'Only as a payment to an unnamed address', false], ['The name, before the last step', 'Hidden inside the commit', false], ['Your key', 'Never leaves your browser', false]].map(([t, d, shown], k) => (
+            <Reveal key={t as string} delay={k * 70} className={`seen-c ${shown ? 'yes' : 'no'}`}><em>{shown ? 'Public' : 'Not on the rune'}</em><b>{t}</b><p>{d}</p><span className="bar" /></Reveal>))}
         </div>
       </section>
 
       <section className="wrap band">
-        <header className="sh"><span className="eyebrow">Plain terms</span><h2>What to know before you pay</h2></header>
+        <Reveal as="header" className="sh"><span className="eyebrow">Plain terms</span><h2>What to know before you pay</h2></Reveal>
         <div className="cards">
-          <div><b>It costs miner fees</b><p>One payment covers the transaction that creates the rune, plus 546 sats that stay on your address with it. 1A1z adds nothing on top.</p></div>
-          <div><b>It is permanent</b><p>A rune's name, supply and mint terms can never be changed or deleted. Check them twice.</p></div>
-          <div><b>Short names are still locked</b><p>The protocol opens shorter names over time. The form tells you the shortest length allowed today.</p></div>
-          <div><b>Keep the backup</b><p>The one-time key lives in your browser for about an hour. Lose it before the last step and the payment is stuck.</p></div>
-          <div><b>Try it for free first</b><p>Switch to Signet, a test copy of Bitcoin with free coins, and run the whole thing end to end.</p></div>
-          <div><b>These are real Runes</b><p>Nothing here is wrapped or issued by us. They show up in any wallet or explorer that reads Runes.</p></div>
+          {[['It costs miner fees', 'One payment covers the transaction that creates the rune, plus 546 sats that stay on your address with it. 1A1z adds nothing on top.'],
+            ['It is permanent', "A rune's name, supply and mint terms can never be changed or deleted. Check them twice."],
+            ['Short names are still locked', 'The protocol opens shorter names over time. The form tells you the shortest length allowed today.'],
+            ['Keep the backup', 'The one-time key lives in your browser for about an hour. Lose it before the last step and the payment is stuck.'],
+            ['Try it for free first', 'Switch to Signet, a test copy of Bitcoin with free coins, and run the whole thing end to end.'],
+            ['These are real Runes', 'Nothing here is wrapped or issued by us. They show up in any wallet or explorer that reads Runes.']].map(([t, d], k) => (
+            <Reveal key={t} delay={(k % 3) * 90}><b>{t}</b><p>{d}</p></Reveal>))}
         </div>
       </section>
 
       <section className="wrap band name">
-        <header className="sh"><span className="eyebrow">The name</span><h2>1A1z</h2></header>
-        <p className="addr"><b>1A1z</b>P1eP5QGefi2DMPTfTL5SLmv7DivfNa</p>
-        <p>That is the first Bitcoin address ever used. It received the reward from block zero on 3 January 2009. Nobody knows who holds its key, and it has never spent a coin.</p>
-        <p>We borrowed its first four characters because the idea here is the same in miniature: an address appears, makes one thing, and has no history behind it.</p>
+        <Reveal as="header" className="sh"><span className="eyebrow">The name</span><h2>1A1z</h2></Reveal>
+        <Reveal><p className="addr"><b>1A1z</b><Scramble text="P1eP5QGefi2DMPTfTL5SLmv7DivfNa" /></p></Reveal>
+        <Reveal delay={100}><p>That is the first Bitcoin address ever used. It received the reward from block zero on 3 January 2009. Nobody knows who holds its key, and it has never spent a coin.</p>
+          <p>We borrowed its first four characters because the idea here is the same in miniature: an address appears, makes one thing, and has no history behind it.</p></Reveal>
       </section>
 
-      <section className="wrap close"><h2>Draw the first line.</h2><Link className="btn primary" to="/etch">Etch a rune</Link></section>
+      <section className="close-wrap"><Stream rows={5} /><Reveal className="wrap close"><h2>Draw the first line.</h2><Link className="btn primary" to="/etch">Etch a rune</Link></Reveal></section>
     </>
   );
 }
