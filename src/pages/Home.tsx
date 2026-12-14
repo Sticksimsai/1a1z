@@ -24,11 +24,11 @@ export default function Home() {
           <div className="hero-l">
             <span className="eyebrow rise" style={{ animationDelay: '.05s' }}>Runes · etched on Bitcoin</span>
             <h1><Burn text="Etch a rune." delay={150} /><br /><i><Burn text="Signed, John Doe." delay={750} /></i></h1>
-            <p className="lede rise" style={{ animationDelay: '.5s' }}>1A1z creates real Runes directly on Bitcoin. Each one is signed by a John Doe: a one-time key made in your browser. The wallet that pays for it is never written on the rune.</p>
-            <div className="acts rise" style={{ animationDelay: '.64s' }}><Link className="btn primary" to="/etch">Etch a rune</Link><a className="btn" href="#how">How it works</a></div>
+            <p className="lede rise" style={{ animationDelay: '.5s' }}>John Doe creates real Runes directly on Bitcoin. Each one is signed by a one-time key made in your browser. The wallet that pays for it is never written on the rune.</p>
+            <div className="acts rise" style={{ animationDelay: '.64s' }}><Link className="btn primary" to="/etch">Etch a rune</Link><Link className="btn" to="/how">How it works</Link></div>
             <p className="fine rise" style={{ animationDelay: '.76s' }}>No account. No custody. Miner fees only.</p>
           </div>
-          <Tilt className="hero-r" max={5}><PlateArt name={name} symbol={symbol} note="1A1z · artist's proof" state={`${i + 1} / ${SAMPLES.length}`} cycle={i} /></Tilt>
+          <Tilt className="hero-r" max={5}><PlateArt name={name} symbol={symbol} note="John Doe · artist's proof" state={`${i + 1} / ${SAMPLES.length}`} cycle={i} /></Tilt>
         </div>
         <Ticker />
       </section>
@@ -42,6 +42,7 @@ export default function Home() {
             ['iv', 'Pull the print', 'The one-time key signs the etching and the rune exists. The premine goes to the address you chose.']].map(([n, t, d], k) => (
             <Reveal as="li" key={n} delay={k * 110}><em>{n}</em><b>{t}</b><p>{d}</p><u /></Reveal>))}
         </ol>
+        <Reveal><p className="more"><Link to="/how">Read the full walkthrough, step by step →</Link></p></Reveal>
       </section>
 
       <section className="wrap band two">
@@ -86,7 +87,7 @@ export default function Home() {
       <section className="wrap band">
         <Reveal as="header" className="sh"><span className="eyebrow">Plain terms</span><h2><Burn text="What to know before you pay" /></h2></Reveal>
         <div className="cards">
-          {[['It costs miner fees', 'One payment covers the transaction that creates the rune, plus 546 sats that stay on your address with it. 1A1z adds nothing on top.'],
+          {[['It costs miner fees', 'One payment covers the transaction that creates the rune, plus 546 sats that stay on your address with it. John Doe adds nothing on top.'],
             ['It is permanent', "A rune's name, supply and mint terms can never be changed or deleted. Check them twice."],
             ['Short names are still locked', 'The protocol opens shorter names over time. The form tells you the shortest length allowed today.'],
             ['Keep the backup', 'The one-time key lives in your browser for about an hour. Lose it before the last step and the payment is stuck.'],
@@ -97,10 +98,14 @@ export default function Home() {
       </section>
 
       <section className="wrap band name">
-        <Reveal as="header" className="sh"><span className="eyebrow">The name</span><h2><Burn text="1A1z" /></h2></Reveal>
+        <Reveal as="header" className="sh"><span className="eyebrow">The lore</span><h2>1A1z</h2></Reveal>
         <Reveal><p className="addr"><b>1A1z</b><Scramble text="P1eP5QGefi2DMPTfTL5SLmv7DivfNa" /></p></Reveal>
-        <Reveal delay={100}><p>That is the first Bitcoin address ever used. It received the reward from block zero on 3 January 2009. Nobody knows who holds its key, and it has never spent a coin.</p>
-          <p>We borrowed its first four characters because the idea here is the same in miniature: an address appears, makes one thing, and has no history behind it.</p></Reveal>
+        <div className="lore">
+          <Reveal delay={80}><em>3 January 2009</em><b>Block zero</b><p>The first Bitcoin block is mined. Its reward goes to an address beginning 1A1z. It is the first Bitcoin address ever used.</p></Reveal>
+          <Reveal delay={170}><em>Ever since</em><b>Never moved</b><p>That address has never spent a coin. The reward from block zero cannot be spent at all, by the way the first block was written.</p></Reveal>
+          <Reveal delay={260}><em>To this day</em><b>Nobody knows</b><p>Whoever held the key signed as Satoshi Nakamoto and then stopped posting. No one has shown who that was. People still send coins to 1A1z as a tribute.</p></Reveal>
+        </div>
+        <Reveal delay={120}><p className="lore-end">Bitcoin was started by a John Doe. An address appeared, made one thing, and left no one to ask. Every rune etched here is signed the same way, in miniature.</p></Reveal>
       </section>
 
       <Modal open={file} onClose={() => setFile(false)} label="The John Doe file">

@@ -29,7 +29,7 @@ export default function PlateArt({ name, symbol, note, state = 'draft', animate 
       </g>
       <g className="plate-scratch" stroke="#8b5a3c" strokeWidth=".5" fill="none">{[0.18, 0.31, 0.47, 0.62, 0.78].map((f, i) => <path key={i} d={`M${60 + i * 37} ${h * f} q ${180 + i * 30} ${i % 2 ? -14 : 12} ${420 + i * 22} ${i % 2 ? 6 : -8}`} style={{ animationDelay: `${0.5 + i * 0.35}s` }} />)}</g>
       <g className="plate-burin"><rect x="-26" y="26" width="26" height={h - 52} fill={`url(#t${id})`} /><line x1="0" y1="26" x2="0" y2={h - 26} stroke="#ffe2b0" strokeWidth="1.6" /></g>
-      <text x="40" y={h - 44} className="plate-note" fill="#8b6a52">{note || '1A1z · unsigned proof'}</text>
+      <text x="40" y={h - 44} className="plate-note" fill="#8b6a52">{note || 'John Doe · unsigned proof'}</text>
       <text x="680" y={h - 44} textAnchor="end" className="plate-note" fill="#8b6a52">{symbol ? `${symbol}  ·  ` : ''}{state}</text>
     </svg>
   );

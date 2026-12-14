@@ -24,13 +24,13 @@ export const plates = {
   add: (p: Plate) => write([p, ...read()]),
   patch: (id: string, d: Partial<Plate>) => write(read().map((p) => (p.id === id ? { ...p, ...d } : p))),
   remove: (id: string) => write(read().filter((p) => p.id !== id)),
-  import: (p: Plate) => { if (!p?.id || !p.secret || !p.commitAddress) throw new Error('That is not a 1A1z backup.'); write([p, ...read().filter((x) => x.id !== p.id)]); },
+  import: (p: Plate) => { if (!p?.id || !p.secret || !p.commitAddress) throw new Error('That is not a John Doe backup.'); write([p, ...read().filter((x) => x.id !== p.id)]); },
 };
 export const usePlates = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, read, read);
 export function download(p: Plate) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: '1a1z', warning: 'Whoever holds this file can sign this etching. Keep it private.', plate: p }, null, 2)], { type: 'application/json' }));
-  a.download = `1a1z-${p.name.replace(/[^A-Z]/g, '-').toLowerCase()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'johndoe', warning: 'Whoever holds this file can sign this etching. Keep it private.', plate: p }, null, 2)], { type: 'application/json' }));
+  a.download = `johndoe-${p.name.replace(/[^A-Z]/g, '-').toLowerCase()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 /** Whole units as typed ("1000000", "0.5") into the protocol's smallest units. */
 export function units(text: string, divisibility: number): bigint {

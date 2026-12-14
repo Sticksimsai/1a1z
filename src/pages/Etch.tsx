@@ -89,7 +89,7 @@ export default function Etch() {
             <div className="chips">
               {fees && ([['Slow', fees.hourFee], ['Normal', fees.halfHourFee], ['Fast', fees.fastestFee]] as const).map(([l, v]) => <button type="button" key={l} className={!custom && rate === v ? 'on' : ''} onClick={() => { setRate(v); setCustom(''); }}>{l}<i>{v} sat/vB</i></button>)}
               <input value={custom} onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ''))} placeholder="Custom" inputMode="decimal" aria-label="Custom fee rate" />
-            </div><small>Paid to Bitcoin miners for the transaction that creates the rune. 1A1z takes nothing.</small></div>
+            </div><small>Paid to Bitcoin miners for the transaction that creates the rune. John Doe takes nothing.</small></div>
 
           <div className="bill">
             <div><span>Creating transaction</span><b>{cost ? `${cost.vsize} vB × ${useRate} = ${sats(cost.fee)} sats` : '—'}</b></div>

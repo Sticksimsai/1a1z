@@ -62,6 +62,10 @@ app.get('/api/:net/runes', wrap(async (req, res) => {
     catch { return { source: null, runes: [] }; }
   }));
 }));
+app.get('/api/diag/runes', wrap(async (_q, res) => { const out = {};
+  for (const [k, u, h] of [['hiro', 'https://api.hiro.so/runes/v1/etchings?limit=2'], ['ord', 'https://ordinals.com/runes', { accept: 'application/json' }], ['ordName', 'https://ordinals.com/rune/UNCOMMONGOODS', { accept: 'application/json' }]]) {
+    try { const j = await get(u, { headers: h }); out[k] = { ok: true, keys: Object.keys(j).slice(0, 8) }; } catch (e) { out[k] = { ok: false, error: String(e.message), body: String(e.body || '').slice(0, 160) }; } }
+  res.json(out); }));
 app.get('/api/health', (_q, res) => res.json({ ok: true }));
 
 app.use(express.static(dist, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('index.html')) res.setHeader('cache-control', 'no-cache'); } }));

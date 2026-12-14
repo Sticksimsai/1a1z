@@ -8,7 +8,7 @@ export default function KeyCard({ address, no = 1, state = 'unused', signs = 'on
   return (
     <Tilt className="kc">
       <div className="kc-sheen" />
-      <div className="kc-top"><span>1A1z · John Doe key</span><span>N° {String(no).padStart(4, '0')}</span></div>
+      <div className="kc-top"><span>John Doe · one-time key</span><span>N° {String(no).padStart(4, '0')}</span></div>
       <div className="kc-body">
         <div className="kc-mug">
           <svg viewBox="0 0 96 116" aria-hidden="true">
@@ -26,7 +26,7 @@ export default function KeyCard({ address, no = 1, state = 'unused', signs = 'on
           <dt>Status</dt><dd className="hl">{state}</dd>
         </dl>
       </div>
-      <div className="kc-foot"><span className="kc-bars">{bars.map((w, i) => <i key={i} style={{ width: w }} />)}</span><span className="kc-mrz">{a.slice(0, 18).toUpperCase()}&lt;&lt;1A1Z&lt;&lt;</span></div>
+      <div className="kc-foot"><span className="kc-bars">{bars.map((w, i) => <i key={i} style={{ width: w }} />)}</span><span className="kc-mrz">{a.slice(0, 18).toUpperCase()}&lt;&lt;DOE&lt;JOHN&lt;&lt;</span></div>
     </Tilt>
   );
 }
