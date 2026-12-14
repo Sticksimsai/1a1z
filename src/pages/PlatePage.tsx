@@ -8,6 +8,7 @@ import { plates, usePlates, download, units, type Plate } from '../store';
 import PlateArt from '../PlateArt';
 import KeyCard from '../KeyCard';
 import { toast } from '../fx';
+import { etchy, type EtchyRune } from '../etchy';
 
 export const etchingOf = (p: Plate): Etching => ({
   rune: BigInt(p.rune), spacers: p.spacers, symbol: p.symbol || undefined, divisibility: p.divisibility, premine: units(p.premine, p.divisibility), turbo: p.turbo || undefined,
@@ -18,6 +19,20 @@ function Copy({ text, label }: { text: string; label?: string }) {
   return <button type="button" className="copy" onClick={() => navigator.clipboard?.writeText(text).then(() => { setOk(true); toast('Copied'); setTimeout(() => setOk(false), 1400); }).catch(() => {})}>{ok ? 'Copied' : label || 'Copy'}</button>;
 }
 const QR = ({ text }: { text: string }) => { const svg = useMemo(() => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }, [text]); return <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />; };
+
+function OnEtchy({ name }: { name: string }) {
+  const [r, setR] = useState<EtchyRune | null | undefined>(undefined), [asked, setAsked] = useState(false);
+  useEffect(() => { let live = true; const load = () => etchy.rune(name).then((x) => { if (live) { setR(x); setAsked(true); } }); load(); const t = setInterval(load, 60000); return () => { live = false; clearInterval(t); }; }, [name]);
+  return (
+    <li className="now etchy-step"><em>→</em><div><b>Take it to Etchy</b>
+      {r ? <><p>{name} is listed on Etchy{r.priceSats != null ? <> at <b>{r.priceSats} sats</b>{r.priceUsd != null ? ` ($${r.priceUsd})` : ''} each</> : ''}{r.marketCapUsd ? `, market cap $${Math.round(r.marketCapUsd).toLocaleString('en-GB')}` : ''}.</p>
+          <div className="acts"><a className="btn primary" href={r.url || 'https://etchy.fun/runes'} target="_blank" rel="noreferrer">Open it on Etchy ↗</a></div></>
+        : <><p>Etchy trades Runes on Solana in about a second, each token backed 1:1 by the rune on Bitcoin. Apply there with the name below and the wallet that holds the premine. Etchy reviews every application.</p>
+          <div className="acts"><a className="btn primary" href={etchy.migrate} target="_blank" rel="noreferrer">Bring it to Etchy ↗</a><button className="btn" onClick={() => navigator.clipboard?.writeText(name).then(() => toast('Rune name copied'))}>Copy the name</button></div>
+          <p className="hint">{!asked ? 'Checking Etchy…' : r === null ? 'Not listed on Etchy yet. This page checks every minute.' : 'Could not reach Etchy just now.'}</p></>}
+    </div></li>
+  );
+}
 
 export default function PlatePage() {
   const { id = '' } = useParams(), nav = useNavigate(); usePlates();
@@ -105,6 +120,7 @@ export default function PlatePage() {
             <p>{p.name} exists. The premine is at <a href={explorer.address(p.net, p.destination)} target="_blank" rel="noreferrer">{short(p.destination, 8)}</a>.</p>
             <div className="acts"><a className="btn primary" href={explorer.rune(p.net, p.name.replace(/•/g, ''))} target="_blank" rel="noreferrer">See it on ordinals.com</a>{p.revealTxid && <a className="btn" href={explorer.tx(p.net, p.revealTxid)} target="_blank" rel="noreferrer">The transaction</a>}</div>
           </Step>
+          {p.status === 'etched' && p.net === 'mainnet' && <OnEtchy name={p.name} />}
           {note && !p.error && <p className="msg bad">{note}</p>}
           <div className="foot"><button className="link" onClick={() => { download(p); toast('Backup saved to your downloads'); }}>Download backup</button>
             {p.status === 'awaiting' && <button className="link danger" onClick={() => { if (confirm('Discard this plate? Only do this if you have not paid it.')) { plates.remove(p.id); nav('/plates'); } }}>Discard</button>}</div>

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import KeyCard from '../KeyCard';
 import Aurora from '../Aurora';
 import Doe from '../Doe';
+import Coins from '../Coins';
+import { EtchyFeed, etchy } from '../etchy';
 import { ArtBlocks, ArtKey, ArtReveal, ArtSeal } from './How';
 import { Burn, Churn, Count, Modal, Reveal, Scramble } from '../fx';
 import { chain, type RuneRow } from '../api';
@@ -52,7 +54,7 @@ export default function Home() {
   useEffect(() => { chain.runes('mainnet').then((r) => { setRows(r.runes); setTotal(r.total || 0); }).catch(() => {}); }, []);
   return (
     <>
-      <section className="hero2"><Aurora />
+      <section className="hero2"><Aurora /><Coins set="hero" />
         <div className="wrap hero2-in">
           <span className="chip rise" style={{ animationDelay: '.05s' }}><u className="live" />Real Runes, etched on Bitcoin</span>
           <h1><Burn text="Etch a rune." delay={150} step={28} /><br /><i><Burn text="Sign it John Doe." delay={650} step={28} /></i></h1>
@@ -108,6 +110,21 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="wrap band two etchy-band">
+        <Reveal>
+          <header className="sh"><span className="eyebrow">After the etching</span><h2><Burn text="Etch it here." /> <i><Burn text="Trade it on Etchy." delay={350} /></i></h2></header>
+          <p>A rune etched with John Doe is an ordinary Bitcoin rune, so it can go wherever Runes go. Etchy is where they trade fast: it puts the rune on Solana, backed 1:1 by the real one held on Bitcoin.</p>
+          <ol className="route">
+            <li><em>01</em><div><b>Etch it with John Doe</b><p>Your name, your supply, your wallet off the rune.</p></div></li>
+            <li><em>02</em><div><b>Apply to bring it to Etchy</b><p>Etchy checks the rune and sets up its Solana market. Their review, their call.</p></div></li>
+            <li><em>03</em><div><b>It trades in about a second</b><p>Every plate page here shows when your rune is listed, with its live price.</p></div></li>
+          </ol>
+          <div className="acts"><Link className="btn primary" to="/etch">Etch a rune<i>→</i></Link><a className="btn" href={etchy.migrate} target="_blank" rel="noreferrer">Bring a rune to Etchy ↗</a></div>
+          <p className="aside">Etchy is a separate service. John Doe cannot list a rune there for you, and nothing here is a promise it will be accepted or find buyers.</p>
+        </Reveal>
+        <Reveal delay={140}><EtchyFeed /></Reveal>
+      </section>
+
       <section className="wrap band lore2">
         <Reveal className="lore-doe"><Doe /></Reveal>
         <div>
@@ -144,7 +161,7 @@ export default function Home() {
         <div className="acts"><Link className="btn primary" to="/etch">Etch as John Doe<i>→</i></Link><button className="btn" onClick={() => setFile(false)}>Close</button></div>
       </Modal>
 
-      <section className="close-wrap"><Aurora hole={0.6} /><Reveal className="wrap close"><h2><Burn text="Burn it into Bitcoin." /></h2><Link className="btn primary" to="/etch">Etch a rune<i>→</i></Link></Reveal></section>
+      <section className="close-wrap"><Aurora hole={0.6} /><Coins set="close" /><Reveal className="wrap close"><h2><Burn text="Burn it into Bitcoin." /></h2><Link className="btn primary" to="/etch">Etch a rune<i>→</i></Link></Reveal></section>
     </>
   );
 }

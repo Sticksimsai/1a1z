@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
@@ -16,13 +16,16 @@ import './styles.css';
 function Top() { const { pathname, hash } = useLocation(); useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname, hash]); return null; }
 function Shell() {
   useSpot();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const f = () => setScrolled(scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   const open = usePlates().filter((p) => p.status !== 'etched').length;
   return (
     <>
       <Top /><Toaster />
-      <header className="top"><div className="wrap bar">
+      <header className={`top ${scrolled ? 'scrolled' : ''}`}><div className="navpill">
         <Link to="/" className="brand"><img src="/mark.svg" alt="" width="30" height="30" /><span>John Doe</span></Link>
-        <nav><NavLink to="/how"><Glyph text="How it works" /></NavLink><NavLink to="/plates"><Glyph text="Plates" />{open ? <i>{open}</i> : null}</NavLink><NavLink to="/runes"><Glyph text="Latest" /></NavLink><NavLink to="/etch" className="cta">Etch a rune<b>→</b></NavLink></nav>
+        <nav><NavLink to="/how"><Glyph text="How it works" /></NavLink><NavLink to="/plates"><Glyph text="Plates" />{open ? <i>{open}</i> : null}</NavLink><NavLink to="/runes"><Glyph text="Latest" /></NavLink></nav>
+        <NavLink to="/etch" className="cta"><span>Etch<em> a rune</em></span><b>→</b></NavLink>
       </div></header>
       <main><Routes>
         <Route path="/" element={<Home />} /><Route path="/etch" element={<Etch />} /><Route path="/plate/:id" element={<PlatePage />} />
