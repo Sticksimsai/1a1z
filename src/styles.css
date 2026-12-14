@@ -352,3 +352,10 @@ input[type=text], input[type=number], input:not([type]) { border-radius: 4px; ba
 .etchy-step { opacity: 1 !important; } .etchy-step em { color: var(--bright) !important; }
 @media (max-width: 700px) { .coin3:nth-child(n+6) { display: none; } .coin3 { --s: 34px !important; } }
 @media (prefers-reduced-motion: reduce) { .coin3, .coin3 i { animation: none; } }
+/* carved tokens replace the round coins */
+.coin3 { perspective: 700px; animation: bob calc(var(--sp) * .7) ease-in-out var(--dl) infinite alternate; }
+.coin3 i { animation: tumble var(--sp) ease-in-out var(--dl) infinite alternate; filter: drop-shadow(0 calc(var(--s) * .12) calc(var(--s) * .16) rgba(0,0,0,.6)) drop-shadow(0 0 calc(var(--s) * .32) rgba(255,106,26,.38)); }
+.coin3 svg { display: block; width: 100%; height: 100%; }
+@keyframes tumble { 0% { transform: rotateZ(calc(var(--tz) * -1)) rotateY(-34deg) rotateX(14deg); } 50% { transform: rotateZ(calc(var(--tz) * .2)) rotateY(8deg) rotateX(-10deg); } 100% { transform: rotateZ(var(--tz)) rotateY(36deg) rotateX(16deg); } }
+.navpill .brand img { border-radius: 9px; width: 34px; height: 34px; }
+@media (max-width: 700px) { .coin3 { --s: 44px !important; } .coin3:nth-child(n+5) { display: none; } }
