@@ -9,6 +9,7 @@ import PlateArt from '../PlateArt';
 import KeyCard from '../KeyCard';
 import { toast } from '../fx';
 import { etchy, type EtchyRune } from '../etchy';
+import { wallApi } from '../api';
 
 export const etchingOf = (p: Plate): Etching => ({
   rune: BigInt(p.rune), spacers: p.spacers, symbol: p.symbol || undefined, divisibility: p.divisibility, premine: units(p.premine, p.divisibility), turbo: p.turbo || undefined,
@@ -51,6 +52,7 @@ export default function PlatePage() {
       plates.patch(plate.id, { revealHex: r.hex });
       const sent = await chain.broadcast(plate.net, r.hex);
       plates.patch(plate.id, { status: 'revealed', revealTxid: sent.txid || r.txid, error: undefined });
+      if (plate.listed !== false) wallApi.add(plate.net, sent.txid || r.txid);
     } catch (e) { const m = (e as Error).message; setNote(m); plates.patch(plate.id, { error: m }); }
     finally { revealing.current = false; setBusy(false); }
   };
@@ -66,7 +68,7 @@ export default function PlatePage() {
           if (u) { setConf(u.confirmations); plates.patch(cur.id, { status: 'committed', commit: { txid: u.txid, vout: u.vout, value: u.value, height: u.height } });
             if (u.confirmations >= COMMIT_CONFIRMATIONS - 1 && !cur.error) await reveal({ ...cur, commit: { txid: u.txid, vout: u.vout, value: u.value, height: u.height } }); }
         } else if (cur.status === 'revealed' && cur.revealTxid) {
-          const s = await chain.tx(cur.net, cur.revealTxid); if (s.confirmed) plates.patch(cur.id, { status: 'etched' });
+          const s = await chain.tx(cur.net, cur.revealTxid); if (s.confirmed) { plates.patch(cur.id, { status: 'etched' }); if (cur.listed !== false) wallApi.add(cur.net, cur.revealTxid); }
         }
       } catch { /* try again on the next tick */ }
     };

@@ -2,6 +2,7 @@
 // It serves the site and passes public chain data through (block height, fees, an address's coins, broadcast).
 import express from 'express';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const app = express();
@@ -87,6 +88,50 @@ app.get('/api/indexers', wrap(async (_q, res) => { const out = {};
   try { out.free = await uniExists('ZZQXJKWVPLMNOPQRSAB'); } catch (e) { out.free = String(e.message); }
   try { const d = await uni('/info-list?start=0&limit=1'); out.total = d?.total; } catch (e) { out.total = String(e.message); }
   res.json(out); }));
+
+// ── The wall: runes etched through John Doe. Only a transaction id is accepted; everything shown is read back from the chain. ──
+const DATA = process.env.DATA_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
+const WALL_FILE = path.join(DATA, 'wall.json');
+let wall = new Map(), pool = null;
+const wallKey = (n, txid) => `${n}:${txid}`;
+async function wallLoad() {
+  try { for (const r of JSON.parse(fs.readFileSync(WALL_FILE, 'utf8'))) wall.set(wallKey(r.net, r.txid), r); } catch { /* no file yet */ }
+  if (process.env.DATABASE_URL) { try { const { default: pg } = await import('pg'); pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: /render\.com/.test(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : undefined, max: 3 });
+      await pool.query('create table if not exists wall (k text primary key, data jsonb not null, at timestamptz default now())'); for (const r of (await pool.query('select data from wall')).rows) wall.set(wallKey(r.data.net, r.data.txid), r.data);
+    } catch (e) { console.error('wall db', e.message); pool = null; } }
+  console.log(`wall: ${wall.size} runes, store: ${pool ? 'postgres' : 'file'}`);
+}
+async function wallSave(r) { wall.set(wallKey(r.net, r.txid), r);
+  if (pool) { try { await pool.query('insert into wall (k, data) values ($1, $2) on conflict (k) do update set data = excluded.data', [wallKey(r.net, r.txid), r]); } catch (e) { console.error('wall save', e.message); } }
+  try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(WALL_FILE, JSON.stringify([...wall.values()])); } catch { /* read-only disk */ } }
+function decodeRunestone(spkHex) {
+  const b = Buffer.from(spkHex, 'hex'); if (b[0] !== 0x6a || b[1] !== 0x5d) return null; let i = 2; const parts = [];
+  while (i < b.length) { const op = b[i++]; let len; if (op >= 1 && op <= 75) len = op; else if (op === 0x4c) len = b[i++]; else if (op === 0x4d) { len = b.readUInt16LE(i); i += 2; } else return null; parts.push(b.subarray(i, i + len)); i += len; }
+  const ints = []; let n = 0n, sh = 0n; for (const byte of Buffer.concat(parts)) { n |= BigInt(byte & 0x7f) << sh; if (byte & 0x80) sh += 7n; else { ints.push(n); n = 0n; sh = 0n; } }
+  const f = {}; for (let k = 0; k + 1 < ints.length; k += 2) { if (ints[k] === 0n) break; (f[ints[k]] ??= []).push(ints[k + 1]); }
+  const flags = f[2n]?.[0] ?? 0n; if (!(flags & 1n) || f[4n] === undefined) return null;
+  let v = f[4n][0] + 1n, letters = ''; while (v > 0n) { v -= 1n; letters = String.fromCharCode(65 + Number(v % 26n)) + letters; v /= 26n; }
+  const sp = Number(f[3n]?.[0] ?? 0n); let name = ''; [...letters].forEach((c, k) => { name += c; if (k < letters.length - 1 && (sp >> k) & 1) name += '•'; });
+  const div = Number(f[1n]?.[0] ?? 0n), pre = f[6n]?.[0] ?? 0n, unit = 10n ** BigInt(div); let symbol = ''; try { symbol = f[5n] ? String.fromCodePoint(Number(f[5n][0])) : ''; } catch { /* odd symbol */ }
+  return { letters, name, symbol, divisibility: div, premine: (pre / unit).toString(), mintable: !!(flags & 2n) };
+}
+async function wallRead(n, txid) {
+  const t = await get(`${MEMPOOL[n]}/tx/${txid}`); let rs = null; for (const o of t.vout || []) { rs = decodeRunestone(o.scriptpubkey || ''); if (rs) break; }
+  if (!rs) { const e = new Error('That transaction does not etch a rune.'); e.status = 400; throw e; }
+  return { net: n, txid, ...rs, etcher: t.vin?.[0]?.prevout?.scriptpubkey_address || null, confirmed: !!t.status?.confirmed, height: t.status?.block_height ?? null, time: t.status?.block_time ?? null };
+}
+const wallHits = new Map();
+app.post('/api/:net/wall', wrap(async (req, res) => { const n = net(req), txid = String(req.body?.txid || '').toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(txid)) return res.status(400).json({ error: 'Not a transaction id.' });
+  const had = wall.get(wallKey(n, txid)); if (had?.confirmed) return res.json({ ok: true, rune: had });
+  const now = Date.now(), h = (wallHits.get(req.ip) || []).filter((x) => now - x < 3600_000); if (h.length >= 20) return res.status(429).json({ error: 'Too many. Try later.' }); h.push(now); wallHits.set(req.ip, h);
+  const r = { ...(await wallRead(n, txid)), listedAt: had?.listedAt || now }; await wallSave(r); res.json({ ok: true, rune: r }); }));
+let wallSwept = 0;
+app.get('/api/wall', wrap(async (_q, res) => {
+  if (Date.now() - wallSwept > 60_000) { wallSwept = Date.now(); for (const r of [...wall.values()].filter((x) => !x.confirmed).slice(0, 5)) { try { await wallSave({ ...(await wallRead(r.net, r.txid)), listedAt: r.listedAt }); } catch { /* try again next time */ } } }
+  res.json({ store: pool ? 'postgres' : 'file', runes: [...wall.values()].sort((a, b) => (b.listedAt || 0) - (a.listedAt || 0)).slice(0, 200) }); }));
+wallLoad();
+
 app.get('/api/health', (_q, res) => res.json({ ok: true }));
 
 app.use(express.static(dist, { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('index.html')) res.setHeader('cache-control', 'no-cache'); } }));

@@ -7,7 +7,8 @@ import Coins from '../Coins';
 import { EtchyFeed, etchy } from '../etchy';
 import { ArtBlocks, ArtKey, ArtReveal, ArtSeal } from './How';
 import { Burn, Churn, Count, Modal, Reveal, Scramble } from '../fx';
-import { chain, type RuneRow } from '../api';
+import { chain, wallApi, type RuneRow, type WallRune } from '../api';
+import PlateArt from '../PlateArt';
 import { minimumLength } from '../rune/name';
 
 function Stats({ rows, total }: { rows: RuneRow[]; total: number }) {
@@ -49,6 +50,24 @@ function Demo() {
   );
 }
 
+function Wall() {
+  const [rows, setRows] = useState<WallRune[] | null>(null);
+  useEffect(() => { let live = true; const load = () => wallApi.list().then((r) => live && setRows(r.runes)).catch(() => live && setRows([])); load(); const t = setInterval(load, 60000); return () => { live = false; clearInterval(t); }; }, []);
+  const tx = (r: WallRune) => `https://mempool.space/${r.net === 'signet' ? 'signet/' : ''}tx/${r.txid}`;
+  return (
+    <section className="wrap band" id="wall">
+      <Reveal as="header" className="sh"><span className="eyebrow">The wall</span><h2><Burn text="Signed," /> <i><Burn text="John Doe" delay={250} /></i></h2><p className="sub2">Runes etched through this site. Each one shows the rune and the one-time key that signed it. Nothing else is recorded.</p></Reveal>
+      {rows && rows.length > 0 ? <div className="gallery wallg">{rows.map((r, i) => (
+        <Reveal key={r.txid} delay={(i % 3) * 80}><a className="gcard" href={tx(r)} target="_blank" rel="noreferrer">
+          <PlateArt name={r.name} symbol={r.symbol || '¤'} animate={false} state={r.confirmed ? `block ${r.height}` : 'confirming'} note={r.net === 'signet' ? 'Signet test' : 'Bitcoin'} />
+          <div className="gmeta"><b>{r.name}</b><em>{r.confirmed ? 'Etched' : 'Confirming'}</em></div>
+          <div className="wmeta"><span>Signed by</span><code>{r.etcher ? `${r.etcher.slice(0, 8)}…${r.etcher.slice(-6)}` : 'one-time key'}</code><span>Supply</span><code>{Number(r.premine).toLocaleString('en-GB')}{r.mintable ? ' + mint' : ''}</code></div>
+        </a></Reveal>))}</div>
+        : <Reveal className="wall-empty"><div className="we-plate"><i /><i /><i /></div><div><b>{rows ? 'Nothing on the wall yet.' : 'Reading the wall…'}</b><p>The first rune etched here goes in this spot.</p><Link className="btn primary" to="/etch">Etch the first one<i>→</i></Link></div></Reveal>}
+    </section>
+  );
+}
+
 export default function Home() {
   const [file, setFile] = useState(false), [rows, setRows] = useState<RuneRow[]>([]), [total, setTotal] = useState(0);
   useEffect(() => { chain.runes('mainnet').then((r) => { setRows(r.runes); setTotal(r.total || 0); }).catch(() => {}); }, []);
@@ -70,6 +89,8 @@ export default function Home() {
         <Reveal><Demo /></Reveal>
         <Reveal><p className="more"><Link to="/how">Read the full walkthrough, step by step →</Link></p></Reveal>
       </section>
+
+      <Wall />
 
       <section className="wrap band two">
         <Reveal>

@@ -13,6 +13,7 @@ export type Plate = {
   status: 'awaiting' | 'committed' | 'revealed' | 'etched' | 'failed';
   commit?: { txid: string; vout: number; value: number; height: number | null };
   revealTxid?: string; revealHex?: string; error?: string; backedUp?: boolean;
+  listed?: boolean;                     // false = keep it off the public John Doe wall
 };
 const KEY = '1a1z.plates.v1';
 let cache: Plate[] | null = null; const subs = new Set<() => void>();

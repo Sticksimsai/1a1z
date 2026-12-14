@@ -18,6 +18,7 @@ export default function Etch() {
   const [amount, setAmount] = useState('1000'), [cap, setCap] = useState('21000');
   const [dest, setDest] = useState(''), [rate, setRate] = useState<number | null>(null), [custom, setCustom] = useState('');
   const [tip, setTip] = useState<number | null>(null), [fees, setFees] = useState<Fees | null>(null);
+  const [listed, setListed] = useState(true);
   const [taken, setTaken] = useState<'checking' | 'free' | 'taken' | 'unknown' | null>(null), [err, setErr] = useState('');
 
   useEffect(() => { localStorage.setItem('1a1z.net', net); setTip(null); setFees(null); setRate(null);
@@ -50,7 +51,7 @@ export default function Etch() {
       if (!etching || !parsed.ok || !cost) return;
       const secret = newSecret(), pay = commitPayment(secret, etching.rune, net);
       const p: Plate = { id: crypto.randomUUID(), net, createdAt: Date.now(), secret: hex.encode(secret), name: parsed.ok.display, rune: etching.rune.toString(), spacers: etching.spacers, symbol, divisibility: div,
-        premine, mint: open ? { amount, cap: capN!.toString() } : null, turbo: false, destination: dest.trim(), feeRate: useRate!, commitAddress: pay.address, commitSats: cost.sats.toString(), vsize: cost.vsize, status: 'awaiting' };
+        premine, mint: open ? { amount, cap: capN!.toString() } : null, turbo: false, destination: dest.trim(), feeRate: useRate!, commitAddress: pay.address, commitSats: cost.sats.toString(), vsize: cost.vsize, status: 'awaiting', listed };
       plates.add(p); toast('Plate made. One-time key created on this device'); nav(`/plate/${p.id}`);
     } catch (e) { setErr((e as Error).message); }
   };
@@ -66,6 +67,7 @@ export default function Etch() {
           </div>
           {net === 'signet' && <p className="hint">Signet is a test copy of Bitcoin. Coins are free from a faucet and worth nothing. Good for a dry run.</p>}
 
+          <div className="preset"><div><b>Launching it on Etchy?</b><small>Etchy takes a finished rune you hold all of: 10 million to 1 billion supply, up to 6 decimals, mint closed.</small></div><button type="button" className="btn" onClick={() => { setPremine('1000000000'); setDiv(6); setOpen(false); toast('Set to 1,000,000,000 supply, 6 decimals, mint closed'); }}>Use Etchy settings</button></div>
           <label className="f"><span>Name</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="GHOST•IN•THE•BLOCK" autoCapitalize="characters" spellCheck={false} maxLength={60} />
             <small className={parsed.why || locked || taken === 'taken' ? 'bad' : taken === 'free' ? 'good' : ''}>
@@ -97,6 +99,7 @@ export default function Etch() {
             <div className="sum"><span>You will send</span><b>{cost ? <>{sats(cost.sats)} sats <i>{fmtBtc(cost.sats)} BTC</i></> : '—'}</b></div>
           </div>
           {err && <p className="msg bad">{err}</p>}
+          <label className="tog"><input type="checkbox" checked={listed} onChange={(e) => setListed(e.target.checked)} /><span><b>Show it on the John Doe wall</b><small>Once etched, the rune's name and symbol appear on the home page. Nothing about you or your payment is listed.</small></span></label>
           <button className="btn primary" disabled={!ready}>Make the plate</button>
           <p className="hint">Nothing is paid yet. The next screen gives you a backup to save and an address to pay.</p>
         </form>

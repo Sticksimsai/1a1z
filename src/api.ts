@@ -8,6 +8,11 @@ async function j<T>(url: string, init?: RequestInit): Promise<T> {
 export type Utxo = { txid: string; vout: number; value: number; height: number | null; confirmations: number };
 export type Fees = { fastestFee: number; halfHourFee: number; hourFee: number; economyFee: number; minimumFee: number };
 export type RuneRow = { id: string; name: string; symbol: string; number: number; block: number | null; divisibility: number; premine: string | null; mintable: boolean | string | null; minted: string | null; cap: string | null; amount: string | null; turbo: boolean; at: number | null };
+export type WallRune = { net: Net; txid: string; letters: string; name: string; symbol: string; divisibility: number; premine: string; mintable: boolean; etcher: string | null; confirmed: boolean; height: number | null; time: number | null; listedAt: number };
+export const wallApi = {
+  list: () => fetch('/api/wall').then((r) => r.json()) as Promise<{ store: string; runes: WallRune[] }>,
+  add: (n: Net, txid: string) => fetch(`/api/${n}/wall`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txid }) }).then((r) => r.json()).catch(() => null),
+};
 export const chain = {
   tip: (n: Net) => j<{ height: number }>(`/api/${n}/tip`).then((r) => r.height),
   fees: (n: Net) => j<Fees>(`/api/${n}/fees`),

@@ -11,11 +11,14 @@ import { usePlates } from './store';
 import '@fontsource/jetbrains-mono/400.css'; import '@fontsource/jetbrains-mono/500.css'; import '@fontsource/jetbrains-mono/700.css';
 import '@fontsource-variable/onest';
 import { Glyph, Toaster, useSpot } from './fx';
+import { plates } from './store';
+import { wallApi } from './api';
 import './styles.css';
 
 function Top() { const { pathname, hash } = useLocation(); useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname, hash]); return null; }
 function Shell() {
   useSpot();
+  useEffect(() => { for (const p of plates.all()) if (p.revealTxid && p.listed !== false) wallApi.add(p.net, p.revealTxid); }, []);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const f = () => setScrolled(scrollY > 40); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   const open = usePlates().filter((p) => p.status !== 'etched').length;
