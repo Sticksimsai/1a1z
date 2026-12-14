@@ -387,3 +387,5 @@ input[type=text], input[type=number], input:not([type]) { border-radius: 4px; ba
 .tokc-ca .acts { display: flex; gap: 6px; flex-wrap: wrap; } .tokc-ca .btn { height: 42px; padding: 0 16px; font-size: 13.5px; }
 .navpill .doechip { display: inline-flex; align-items: center; height: 40px; padding: 0 13px; border-radius: 99px; font: 600 13px var(--mono); color: var(--bright); background: rgba(255,122,42,.12); text-decoration: none; box-shadow: inset 0 0 0 1px rgba(255,122,42,.35); transition: background .2s; } .navpill .doechip:hover { background: rgba(255,122,42,.25); }
 @media (max-width: 1000px) { .tokc { grid-template-columns: 1fr; gap: 20px; } } @media (max-width: 700px) { .navpill .doechip { height: 36px; padding: 0 10px; font-size: 12px; } .navpill nav a[href="/runes"] { display: none !important; } .tokc-nums { grid-template-columns: 1fr 1fr; } .tokc { padding: 20px; } }
+.tokc > *, .tokc-ca, .tokc-ca button { min-width: 0; } .tok-band { overflow: hidden; }
+@media (max-width: 700px) { .tokc-id b { font-size: 38px; } .tokc-nums { grid-template-columns: 1fr 1fr; } .tokc em { letter-spacing: .06em; } }
