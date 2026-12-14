@@ -9,8 +9,8 @@ const SAMPLES = [['QUIET•COPPER•PLATE', '¤'], ['NOBODY•IN•PARTICULAR', 
 
 function Ticker() {
   const [rows, setRows] = useState<RuneRow[]>([]);
-  useEffect(() => { chain.runes('mainnet').then((r) => setRows(r.runes.slice(0, 18))).catch(() => {}); }, []);
-  if (!rows.length) return null;
+  useEffect(() => { chain.runes('mainnet').then((r) => setRows(r.runes.filter((x) => !/^A{12,}/.test(x.name)).slice(0, 18))).catch(() => {}); }, []);
+  if (rows.length < 3) return null;
   const line = rows.map((r) => <span key={r.id}><i>{r.symbol || '¤'}</i>{r.name}<em>block {r.block ?? '—'}</em></span>);
   return <div className="ticker" aria-label="Latest runes etched on Bitcoin"><b>Fresh off the press</b><div><p>{line}{line}</p></div></div>;
 }
