@@ -72,4 +72,9 @@ export function commitAmount(etching: Etching, net: Net, destination: string, fe
 export function isAddress(a: string, net: Net): boolean {
   try { btc.Address(network(net)).decode(a.trim()); return true; } catch { return false; }
 }
+/** A fresh Taproot address and its key, made in the browser. The key is returned in WIF so a wallet like UniSat can import it. */
+export function newAddress(net: Net): { address: string; wif: string } {
+  const secret = newSecret();
+  return { address: btc.p2tr(pubkeyOf(secret), undefined, network(net)).address!, wif: btc.WIF(network(net)).encode(secret) };
+}
 export { hex };

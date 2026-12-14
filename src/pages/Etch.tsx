@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { chain, sats, btc as fmtBtc, type Fees } from '../api';
 import { parseName, minimumAtHeight, minimumLength, type ParsedName } from '../rune/name';
 import { checkEtching, type Etching } from '../rune/runestone';
-import { commitAmount, commitPayment, isAddress, newSecret, hex, type Net } from '../rune/etch';
+import { commitAmount, commitPayment, isAddress, newAddress, newSecret, hex, type Net } from '../rune/etch';
 import { plates, units, type Plate } from '../store';
 import PlateArt from '../PlateArt';
 
@@ -19,7 +19,10 @@ export default function Etch() {
   const [amount, setAmount] = useState('1000'), [cap, setCap] = useState('21000');
   const [dest, setDest] = useState(''), [rate, setRate] = useState<number | null>(null), [custom, setCustom] = useState('');
   const [tip, setTip] = useState<number | null>(null), [fees, setFees] = useState<Fees | null>(null);
-  const [listed, setListed] = useState(true);
+  const [listed, setListed] = useState(true), [made, setMade] = useState<{ address: string; wif: string } | null>(null);
+  const makeAddr = () => { const a = newAddress(net); setMade(a); setDest(a.address);
+    const blob = new Blob([`John Doe test address\n\nNetwork: ${net}\nAddress: ${a.address}\nPrivate key (WIF): ${a.wif}\n\nAnyone with this key controls whatever is sent to the address. Import it into UniSat (Import private key, Taproot) to use it.\n`], { type: 'text/plain' });
+    const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = `johndoe-test-address-${a.address.slice(-6)}.txt`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 1000); toast('Address made. Its key was saved to your downloads'); };
   const [taken, setTaken] = useState<'checking' | 'free' | 'taken' | 'unknown' | null>(null), [err, setErr] = useState('');
 
   useEffect(() => { localStorage.setItem('1a1z.net', net); setTip(null); setFees(null); setRate(null);
@@ -90,6 +93,9 @@ export default function Etch() {
           {supplyWhy && <p className="msg bad">{supplyWhy}</p>}
           <label className="f"><span>Your Bitcoin address</span><input value={dest} onChange={(e) => setDest(e.target.value)} placeholder={net === 'mainnet' ? 'bc1p…' : 'tb1p…'} spellCheck={false} />
             <small className={dest && !destOk ? 'bad' : ''}>{dest && !destOk ? `That is not a ${net === 'mainnet' ? 'Bitcoin' : 'signet'} address.` : 'The premine lands here. Use a taproot address (starts bc1p) from a wallet that shows Runes, such as Xverse or UniSat.'}</small></label>
+          <div className="mkaddr">{made && made.address === dest.trim()
+            ? <p><b>Test address made in this browser.</b> Its private key is in the file that just downloaded and nowhere else. Keep that file: whoever has it controls the rune. For a real launch, use an address from your own Xverse or UniSat wallet instead.</p>
+            : <><span>No wallet yet?</span><button type="button" className="link" onClick={makeAddr}>Make a test address in this browser</button></>}</div>
           <div className="f"><span>Miner fee rate</span>
             <div className="chips">
               {fees && ([['Slow', fees.hourFee], ['Normal', fees.halfHourFee], ['Fast', fees.fastestFee]] as const).map(([l, v]) => <button type="button" key={l} className={!custom && rate === v ? 'on' : ''} onClick={() => { setRate(v); setCustom(''); }}>{l}<i>{v} sat/vB</i></button>)}
