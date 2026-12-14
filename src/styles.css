@@ -359,3 +359,6 @@ input[type=text], input[type=number], input:not([type]) { border-radius: 4px; ba
 @keyframes tumble { 0% { transform: rotateZ(calc(var(--tz) * -1)) rotateY(-34deg) rotateX(14deg); } 50% { transform: rotateZ(calc(var(--tz) * .2)) rotateY(8deg) rotateX(-10deg); } 100% { transform: rotateZ(var(--tz)) rotateY(36deg) rotateX(16deg); } }
 .navpill .brand img { border-radius: 9px; width: 34px; height: 34px; }
 @media (max-width: 700px) { .coin3 { --s: 44px !important; } .coin3:nth-child(n+5) { display: none; } }
+
+.navpill .xlink { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #d9d3de; background: rgba(255,255,255,.06); transition: background .2s, color .2s, transform .25s; } .navpill .xlink:hover { background: #fff; color: #050505; transform: rotate(-8deg); } .foot2 a { color: var(--bright); text-decoration: none; }
+@media (max-width: 700px) { .navpill .xlink { width: 36px; height: 36px; } } @media (max-width: 420px) { .navpill nav a[href="/runes"] { display: none !important; } }

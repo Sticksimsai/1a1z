@@ -25,6 +25,7 @@ function Shell() {
       <header className={`top ${scrolled ? 'scrolled' : ''}`}><div className="navpill">
         <Link to="/" className="brand"><img src="/mark.svg" alt="" width="30" height="30" /><span>John Doe</span></Link>
         <nav><NavLink to="/how"><Glyph text="How it works" /></NavLink><NavLink to="/plates"><Glyph text="Plates" />{open ? <i>{open}</i> : null}</NavLink><NavLink to="/runes"><Glyph text="Latest" /></NavLink></nav>
+        <a className="xlink" href="https://x.com/JohnDoeEtchy" target="_blank" rel="noreferrer" aria-label="John Doe on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L1 2h6.4l4.4 5.9zm-1.1 18h1.7L6.5 3.9H4.6z" /></svg></a>
         <NavLink to="/etch" className="cta"><span>Etch<em> a rune</em></span><b>→</b></NavLink>
       </div></header>
       <main><Routes>
@@ -32,7 +33,7 @@ function Shell() {
         <Route path="/plates" element={<Plates />} /><Route path="/runes" element={<Runes />} /><Route path="/how" element={<How />} /><Route path="*" element={<Home />} />
       </Routes></main>
       <footer className="wrap foot2"><span>John Doe · 1A1z is how Bitcoin's first address begins. Nobody knows who holds it.</span>
-        <span>Not a mixer. Not anonymous. Not financial advice. You hold the keys, so you carry the risk.</span></footer>
+        <span>Not a mixer. Not anonymous. Not financial advice. You hold the keys, so you carry the risk. · <a href="https://x.com/JohnDoeEtchy" target="_blank" rel="noreferrer">@JohnDoeEtchy</a></span></footer>
     </>
   );
 }
