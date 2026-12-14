@@ -116,3 +116,17 @@ export function Modal({ open, onClose, children, label }: { open: boolean; onClo
   if (!open) return null;
   return <div className="modal" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}><div className="modal-box" onClick={(e) => e.stopPropagation()}><button className="modal-x" onClick={onClose} aria-label="Close">×</button>{children}</div></div>;
 }
+
+/** Lets cards light up under the pointer: sets --mx/--my on whichever card the pointer is over. */
+export function useSpot() {
+  useEffect(() => { const f = (e: PointerEvent) => { const el = (e.target as Element | null)?.closest?.('.seen-c, .cards > *, .lore > *, .stat, .lookup, .demo, .gcard, .sheet') as HTMLElement | null; if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty('--mx', `${e.clientX - r.left}px`); el.style.setProperty('--my', `${e.clientY - r.top}px`); };
+    addEventListener('pointermove', f, { passive: true }); return () => removeEventListener('pointermove', f); }, []);
+}
+/** A number that counts up the first time it is seen. */
+export function Count({ to, dur = 1400 }: { to: number; dur?: number }) {
+  const ref = useRef<HTMLSpanElement>(null), [v, setV] = useState(0);
+  useEffect(() => { const el = ref.current; if (!el || !to) return; if (still()) return setV(to); let raf = 0;
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); const t0 = performance.now(); const tick = (now: number) => { const p = Math.min(1, (now - t0) / dur); setV(Math.round(to * (1 - Math.pow(1 - p, 4)))); if (p < 1) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); });
+    io.observe(el); return () => { io.disconnect(); cancelAnimationFrame(raf); }; }, [to, dur]);
+  return <span ref={ref}>{to ? v.toLocaleString('en-GB') : '—'}</span>;
+}

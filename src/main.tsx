@@ -8,22 +8,21 @@ import Plates from './pages/Plates';
 import Runes from './pages/Runes';
 import How from './pages/How';
 import { usePlates } from './store';
-import '@fontsource/cinzel/500.css'; import '@fontsource/cinzel/600.css'; import '@fontsource/cinzel/700.css'; import '@fontsource/cinzel/900.css';
-import '@fontsource/spectral/400.css'; import '@fontsource/spectral/400-italic.css'; import '@fontsource/spectral/500.css'; import '@fontsource/spectral/600.css';
 import '@fontsource/jetbrains-mono/400.css'; import '@fontsource/jetbrains-mono/500.css'; import '@fontsource/jetbrains-mono/700.css';
-import '@fontsource/cormorant-garamond/500-italic.css';
-import { Glyph, Toaster } from './fx';
+import '@fontsource-variable/onest';
+import { Glyph, Toaster, useSpot } from './fx';
 import './styles.css';
 
 function Top() { const { pathname, hash } = useLocation(); useEffect(() => { if (!hash) window.scrollTo(0, 0); }, [pathname, hash]); return null; }
 function Shell() {
+  useSpot();
   const open = usePlates().filter((p) => p.status !== 'etched').length;
   return (
     <>
       <Top /><Toaster />
       <header className="top"><div className="wrap bar">
         <Link to="/" className="brand"><img src="/mark.svg" alt="" width="30" height="30" /><span>John Doe</span></Link>
-        <nav><NavLink to="/how"><Glyph text="How" /></NavLink><NavLink to="/etch"><Glyph text="Etch" /></NavLink><NavLink to="/plates"><Glyph text="Plates" />{open ? <i>{open}</i> : null}</NavLink><NavLink to="/runes"><Glyph text="Latest" /></NavLink></nav>
+        <nav><NavLink to="/how"><Glyph text="How it works" /></NavLink><NavLink to="/plates"><Glyph text="Plates" />{open ? <i>{open}</i> : null}</NavLink><NavLink to="/runes"><Glyph text="Latest" /></NavLink><NavLink to="/etch" className="cta">Etch a rune<b>→</b></NavLink></nav>
       </div></header>
       <main><Routes>
         <Route path="/" element={<Home />} /><Route path="/etch" element={<Etch />} /><Route path="/plate/:id" element={<PlatePage />} />

@@ -77,7 +77,7 @@ app.get('/api/:net/runes', wrap(async (req, res) => {
       return { source: 'ord', runes: (j.entries || []).slice(0, 30).map(([id, e]) => ({ id, name: e.spaced_rune, symbol: e.symbol || '', number: e.number, block: e.block, divisibility: e.divisibility, premine: String(e.premine ?? ''), mintable: !!e.terms, minted: String(e.mints ?? ''), cap: e.terms?.cap != null ? String(e.terms.cap) : null, amount: e.terms?.amount != null ? String(e.terms.amount) : null, turbo: !!e.turbo, at: e.timestamp ?? null })) }; }
     catch { /* next */ }
     if (n === 'mainnet') { try { const total = (await uni('/info-list?start=0&limit=1'))?.total || 0, d = (await uni(`/info-list?sort=timestamp&start=${Math.max(0, total - 30)}&limit=30`))?.detail || [];
-      return { source: 'unisat', runes: d.sort((a, b) => (b.height - a.height) || (b.txidx - a.txidx)).map((r) => ({ id: r.runeid, name: r.spacedRune || r.rune, symbol: r.symbol || '', number: r.number, block: r.height ?? null, divisibility: r.divisibility || 0, premine: String(r.premine ?? ''), mintable: !!r.mintable, minted: String(r.mints ?? ''), cap: r.terms?.cap ?? null, amount: r.terms?.amount ?? null, turbo: false, at: r.timestamp || null })) }; } catch { /* none */ } }
+      return { source: 'unisat', total, runes: d.sort((a, b) => (b.height - a.height) || (b.txidx - a.txidx)).map((r) => ({ id: r.runeid, name: r.spacedRune || r.rune, symbol: r.symbol || '', number: r.number, block: r.height ?? null, divisibility: r.divisibility || 0, premine: String(r.premine ?? ''), mintable: !!r.mintable, minted: String(r.mints ?? ''), cap: r.terms?.cap ?? null, amount: r.terms?.amount ?? null, turbo: false, at: r.timestamp || null })) }; } catch { /* none */ } }
     return { source: null, runes: [] };
   }));
 }));

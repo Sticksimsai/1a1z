@@ -15,7 +15,7 @@ export const chain = {
   tx: (n: Net, id: string) => j<{ seen: boolean; confirmed: boolean; height: number | null; confirmations: number }>(`/api/${n}/tx/${id}`),
   broadcast: (n: Net, hex: string) => j<{ txid: string }>(`/api/${n}/broadcast`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hex }) }),
   rune: (n: Net, name: string) => j<{ exists: boolean | null; id?: string; name?: string; block?: number | null }>(`/api/${n}/rune/${name}`),
-  runes: (n: Net) => j<{ source: string | null; runes: RuneRow[] }>(`/api/${n}/runes`),
+  runes: (n: Net) => j<{ source: string | null; total?: number; runes: RuneRow[] }>(`/api/${n}/runes`),
 };
 export const explorer = {
   tx: (n: Net, id: string) => `https://mempool.space/${n === 'mainnet' ? '' : 'signet/'}tx/${id}`,

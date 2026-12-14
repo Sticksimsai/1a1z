@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import KeyCard from '../KeyCard';
 import PlateArt from '../PlateArt';
-import { Burn, Churn, Embers, Reveal, Scramble, useCycle } from '../fx';
+import { Burn, Churn, Reveal, Scramble, useCycle } from '../fx';
+import Aurora from '../Aurora';
 
 /** A step of the walkthrough. Its animation runs while it is on screen and resets when it leaves. */
 function Scene({ n, kicker, title, children, art, time }: { n: string; kicker: string; title: string; children: ReactNode; art: ReactNode; time: string }) {
@@ -17,16 +18,16 @@ function Scene({ n, kicker, title, children, art, time }: { n: string; kicker: s
   );
 }
 
-const ArtKey = () => (
+export const ArtKey = () => (
   <div className="art a-key">
     <div className="a-noise"><span>Randomness from your device</span><p><Churn n={32} /><br /><Churn n={32} /></p></div>
     <svg className="a-drop" viewBox="0 0 40 70" aria-hidden="true"><path d="M20 0v58M8 46l12 14 12-14" /></svg>
     <KeyCard no={1} state="unused" />
   </div>
 );
-const ArtSeal = () => (
+export const ArtSeal = ({ name = 'QUIET•COPPER•PLATE' }: { name?: string }) => (
   <div className="art a-seal">
-    <div className="a-row"><span>Rune name</span><b className="a-name">QUIET•COPPER•PLATE<i /></b></div>
+    <div className="a-row"><span>Rune name</span><b className="a-name">{name}<i /></b></div>
     <div className="a-plus">+</div>
     <div className="a-row"><span>John Doe's key</span><b><Churn n={18} /></b></div>
     <svg className="a-drop" viewBox="0 0 40 70" aria-hidden="true"><path d="M20 0v58M8 46l12 14 12-14" /></svg>
@@ -44,14 +45,14 @@ const ArtPay = () => (
     <text x="262" y="24" textAnchor="middle" className="t4">this payment is public</text>
   </svg>
 );
-const ArtBlocks = () => (
+export const ArtBlocks = () => (
   <div className="art a-blocks">
     <div className="a-chain">{[1, 2, 3, 4, 5, 6].map((b) => <i key={b} style={{ animationDelay: `${b * 0.55}s` }}><b>{b}</b></i>)}</div>
     <div className="a-meter"><u /></div>
     <p><span>about ten minutes a block</span><span>nobody can skip the wait</span></p>
   </div>
 );
-const ArtReveal = () => { const [, i] = useCycle([0, 1], 7000); return (
+export const ArtReveal = ({ name = 'QUIET•COPPER•PLATE', loop = true }: { name?: string; loop?: boolean }) => { const [, i] = useCycle([0, 1], loop ? 7000 : 3600_000); return (
   <div className="art a-rev">
     <svg viewBox="0 0 520 150" role="img" aria-label="The etching transaction: one input, two outputs">
       <g className="node"><rect x="8" y="46" width="150" height="58" /><text x="83" y="70" textAnchor="middle" className="t1">Sealed address</text><text x="83" y="88" textAnchor="middle" className="t2">signed by John Doe</text></g>
@@ -59,7 +60,7 @@ const ArtReveal = () => { const [, i] = useCycle([0, 1], 7000); return (
       <g className="node hot"><rect x="352" y="6" width="160" height="52" /><text x="432" y="28" textAnchor="middle" className="t1">The rune</text><text x="432" y="45" textAnchor="middle" className="t2">name · supply · terms</text></g>
       <g className="node"><rect x="352" y="92" width="160" height="52" /><text x="432" y="114" textAnchor="middle" className="t1">Your address</text><text x="432" y="131" textAnchor="middle" className="t2">premine + 546 sats</text></g>
     </svg>
-    <PlateArt name="QUIET•COPPER•PLATE" symbol="¤" note="John Doe · the reveal" state="etched" cycle={i} />
+    <PlateArt name={name} symbol="¤" note="John Doe · the reveal" state="etched" cycle={i} />
   </div>); };
 const ArtRetire = () => (<div className="art a-ret"><KeyCard no={1} state="retired" signs="QUIET•COPPER•PLATE" address="bc1p9x4q7m2ev0h3k7w2e" /><b className="stamp">Retired</b></div>);
 
@@ -69,7 +70,7 @@ export default function How() {
   return (
     <div className="howp">
       <div className="fuse" aria-hidden="true"><i style={{ transform: `scaleX(${p})` }} /><b style={{ left: `${p * 100}%` }} /></div>
-      <header className="how-hero"><Embers count={34} /><div className="wrap">
+      <header className="how-hero"><Aurora hole={0.9} /><div className="wrap">
         <span className="eyebrow rise">How it works · the long version</span>
         <h1><Burn text="How John Doe" delay={120} /><br /><i><Burn text="etches a rune" delay={620} /></i></h1>
         <p className="lede rise" style={{ animationDelay: '.9s' }}>Six moves, about an hour, and one key that is used exactly once. Here is each move, what Bitcoin sees during it, and what it does not.</p>
