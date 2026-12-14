@@ -77,7 +77,7 @@ export default function Home() {
           <p className="aside">The key lives on your device until the etching is done. Our server never sees it.</p>
           <p><button className="btn" onClick={() => setFile(true)}>Open his file</button></p>
         </Reveal>
-        <Reveal delay={140} className="kc-wrap"><button className="kc-btn" onClick={() => setFile(true)} aria-label="Open the John Doe file"><KeyCard no={1} state="unused" /></button><span className="hint2">Move over it. Click to open the file.</span></Reveal>
+        <Reveal delay={140} className="kc-wrap"><div className="kc-stack"><KeyCard no={1} state="unused" /></div><span className="hint2">Move over it. Click to turn it over.</span></Reveal>
       </section>
 
       <section className="wrap band two flip">
