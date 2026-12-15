@@ -12,13 +12,6 @@ export function useSealConfig() {
   useEffect(() => { let live = true; sealApi.config().then((c) => live && setCfg(c)).catch(() => {}); return () => { live = false; }; }, []);
   return cfg;
 }
-/** The explainer film. Plays silently while it is on screen; stays paused for anyone who asked for less motion. */
-function Film() {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => { const v = ref.current; if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.35 }); io.observe(v); return () => io.disconnect(); }, []);
-  return <video ref={ref} src="/sealed.mp4" poster="/sealed-poster.jpg" width={1280} height={720} muted loop playsInline controls preload="metadata" aria-label="Animation: a sealed conversation is opened with a one-use link, messages pass through the server as ciphertext, both people sign the closing seal, the seals are written to Bitcoin, and the transcript is checked." />;
-}
 const state = (s: Seal) => (s.sealedAt ? 'Sealed' : s.sid ? 'Open' : 'Waiting for them to join');
 
 export default function Sealed() {
@@ -32,15 +25,9 @@ export default function Sealed() {
         <header className="ph"><span className="eyebrow">Sealed conversations{cfg && cfg.net !== 'mainnet' ? ' · Signet' : ''}</span>
           <h1><Burn text="A mark on Bitcoin when it opens." /> <i><Burn text="Another when it closes." delay={500} /></i></h1>
           <p>Talk to one person. Every message is encrypted in your browser and signed with a one-time key. When you are done, the conversation is sealed: nobody can add, remove or change a word after that, and either of you can prove it.</p></header>
-        <div className="acts"><button className="btn primary" disabled={busy} onClick={start}>{busy ? 'Making your keys…' : 'Open a conversation'}<i>→</i></button><Link className="btn" to="/sealed/verify">Check a transcript</Link></div>
+        <div className="acts"><button className="btn primary" disabled={busy} onClick={start}>{busy ? 'Making your keys…' : 'Open a conversation'}<i>→</i></button><Link className="btn" to="/sealed/verify">Check a transcript</Link><a className="btn" href="/#sealed">Watch how it works</a></div>
         {err && <p className="msg bad">{err}</p>}
         <p className="hint2">No account. No wallet needed to talk. Keys are made on this device and stay on it.</p>
-      </section>
-
-      <section className="wrap band film-band" id="film">
-        <Reveal as="header" className="sh"><span className="eyebrow">37 seconds</span><h2>Watch one conversation, <i>start to seal</i></h2></Reveal>
-        <Reveal className="film"><Film /></Reveal>
-        <p className="hint2">An animation of the real steps. The messages, codes and block numbers in it are examples.</p>
       </section>
 
       <section className="wrap band bracket-band">

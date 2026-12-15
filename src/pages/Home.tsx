@@ -4,7 +4,8 @@ import KeyCard from '../KeyCard';
 import Aurora from '../Aurora';
 import Doe from '../Doe';
 import Coins from '../Coins';
-import { EtchyFeed, TokenCard, etchy } from '../etchy';
+import { EtchyFeed, etchy } from '../etchy';
+import Film from '../seal/Film';
 import { ArtBlocks, ArtKey, ArtReveal, ArtSeal } from './How';
 import { Burn, Churn, Count, Modal, Reveal, Scramble } from '../fx';
 import { chain, wallApi, type RuneRow, type WallRune } from '../api';
@@ -83,7 +84,12 @@ export default function Home() {
         </div>
       </section>
       <Stats rows={rows} total={total} />
-      <section className="wrap tok-band" id="doe"><Reveal><TokenCard /></Reveal></section>
+      <section className="wrap band film-band" id="sealed">
+        <Reveal as="header" className="sh"><span className="eyebrow">New · Sealed conversations</span><h2><Burn text="Private conversations," /> <i><Burn text="sealed on Bitcoin" delay={300} /></i></h2>
+          <p className="sub2">Talk to one person. Every message is encrypted in your browser and signed with a one-time key. Seal it when you are done, and nobody can change a word after that.</p></Reveal>
+        <Reveal className="film"><Film /></Reveal>
+        <div className="acts film-acts"><Link className="btn primary" to="/sealed">Open a conversation<i>→</i></Link><Link className="btn" to="/sealed/verify">Check a transcript</Link></div>
+      </section>
 
       <section className="wrap band" id="how">
         <Reveal as="header" className="sh mid"><span className="eyebrow">Watch one get etched</span><h2><Burn text="An hour of Bitcoin," /> <i><Burn text="in fifteen seconds" delay={500} /></i></h2></Reveal>
