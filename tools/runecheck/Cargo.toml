@@ -1,0 +1,10 @@
+[package]
+name = "runecheck"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bitcoin = "0.32"
+bitcoinconsensus = "0.106.0"
+ordinals = "0.0.17"
+serde_json = { version = "1.0.157", features = ["arbitrary_precision"] }

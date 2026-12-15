@@ -4,13 +4,14 @@ import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { mountSeal } from './seal.js';
 
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '200kb' }));
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
-const MEMPOOL = { mainnet: 'https://mempool.space/api', signet: 'https://mempool.space/signet/api' };
+const MEMPOOL = { mainnet: process.env.MEMPOOL_MAINNET || 'https://mempool.space/api', signet: process.env.MEMPOOL_SIGNET || 'https://mempool.space/signet/api' };
 const ORD = { mainnet: 'https://ordinals.com', signet: 'https://signet.ordinals.com' };
 const net = (req) => { const n = req.params.net; if (!MEMPOOL[n]) { const e = new Error('Unknown network'); e.status = 400; throw e; } return n; };
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) => res.status(e.status || 502).json({ error: String(e.message || e).slice(0, 300) }));
@@ -131,7 +132,9 @@ let wallSwept = 0;
 app.get('/api/wall', wrap(async (_q, res) => {
   if (Date.now() - wallSwept > 60_000) { wallSwept = Date.now(); for (const r of [...wall.values()].filter((x) => !x.confirmed).slice(0, 5)) { try { await wallSave({ ...(await wallRead(r.net, r.txid)), listedAt: r.listedAt }); } catch { /* try again next time */ } } }
   res.json({ store: pool ? 'postgres' : 'file', runes: [...wall.values()].sort((a, b) => (b.listedAt || 0) - (a.listedAt || 0)).slice(0, 200) }); }));
-wallLoad();
+// Sealed conversations: an encrypted relay, with the seals anchored on Bitcoin. See server/seal.js.
+const seal = mountSeal(app, { get, MEMPOOL, dataDir: DATA });
+wallLoad().then(() => seal.load(pool));
 
 app.get('/api/etchy/coin/:mint', wrap(async (req, res) => { const m = req.params.mint; if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)) return res.status(400).json({ error: 'Not a mint.' });
   res.json(await cached('etchy' + m, 20_000, async () => (await get(`https://api.etchy.fun/api/coins/${m}`)).coin || null)); }));
